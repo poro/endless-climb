@@ -64,7 +64,7 @@ float yosemite(vec2 p, int n){
   w += side*1700.*smoothstep(-500.,150.,s); float but = (fbm(vec2(s*.0042,side*5.+a*.0004),4)-.5)*330.;                  // buttresses
   float cl = smoothstep(w,w+210.,a+but), rim = 640.+520.*fbm(p*.00055+side*3.,4)+a*.08;
   float h = -730.+38.*fbm(p*.004,n)+a*a*.00012 + smoothstep(w-330.,w+60.,a+but*.6)*170. + cl*rim;
-  vec2 q = vec2(s-5600., l-560.); float d = length(q/vec2(820.,620.));         // Half Dome, sheer on one side
+  vec2 q = vec2(s-5600., l-2300.); float d = length(q/vec2(820.,620.));         // Half Dome, sheer on one side
   float dome = 1250.*sqrt(max(1.-d*d,0.))*smoothstep(-330.,-250.,q.y); h = max(h, -620.+dome*1.12);
   h += smoothstep(5200.,14000.,s)*(500.+700.*rdg(p*.00022,4));
   return h + (n>4 ? 22.*(fbm(p*.02,3)-.5) : 0.);

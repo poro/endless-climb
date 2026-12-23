@@ -129,7 +129,8 @@ void main(){
   o = vec4(mix(fogColor(-V)*vec3(.46,.56,.30), col, exp(-pow(dist/85.,1.6))),1.);
 }`;
 
-/** Affordance rings: soft disc and ring for reachable holds, a turning broken ring for dyno targets, a reticle on the target. */
+/** Affordance marks. 0 reachable ring, 1 turning broken ring (dyno), 2 target reticle, 3 charge arc, 4 5 6 chevrons left, right, up,
+ *  7 dot, 8 beat ticks on a crack. */
 export const MARK_VS = HEAD + `
 layout(location=0) in vec4 aI; layout(location=1) in vec4 aJ;                // centre + size; colour + kind + alpha
 uniform mat4 uVP; uniform vec3 uRight, uUp; out vec2 vQ; out vec4 vJ;
@@ -143,6 +144,10 @@ void main(){
   if(kind<.5) m = RING(.74,.050)+smoothstep(.74,.2,r)*.08;                 // reachable
   else if(kind<1.5) m = RING(.74,.06)*smoothstep(.30,.36,abs(fract(a/6.2832*8.+uTime*.25)-.5)*1.6)+smoothstep(.74,.3,r)*.08;   // dyno
   else if(kind<2.5){ float p = .80+.05*sin(uTime*5.); m = RING(p,.055)*smoothstep(.12,.17,abs(fract(a/1.5708+.5)-.5))+RING(.52,.03)*.7+smoothstep(.55,.0,r)*.14; } // target
+  else if(kind>3.5&&kind<6.5){ vec2 q = kind<4.5?vec2(-vQ.x,vQ.y):kind<5.5?vQ:vec2(vQ.y,vQ.x); float w = fwidth(q.x)*1.2, sx = q.x+abs(q.y)*.75; m = 0.;
+    for(int i=0;i<2;i++) m = max(m,smoothstep(.13+w,.13-w*.2,abs(sx-.02-.52*float(i)))*(i==0?.6:1.)); m *= smoothstep(.62+w,.62-w*.2,abs(q.y)); ha = smoothstep(.95,.2,r)*.38; }
+  else if(kind>6.5&&kind<7.5){ m = smoothstep(.60+aa,.60-aa,r); ha = smoothstep(1.,.5,r)*.45; }
+  else if(kind>7.5){ float n = 8., s = floor(fract((a-1.5708)/-6.2832)*n), t = abs(fract((a-1.5708)/-6.2832*n)-.5); m = RING(.84,.10)*smoothstep(.36,.30,t)*(s<al*n-.05?1.:.22); al = 1.; ha *= .6; }
   else { float f = fract((a+1.5708)/-6.2832), k = al; m = RING(.82,.085)*step(f,k)+RING(.82,.085)*.18; al = 1.; ha = 0.; }                    // dyno charge
   vec3 c = vJ.rgb; o = vec4(c*m*al, clamp(m*.9+ha*(1.-m),0.,1.)*al);
 }`;

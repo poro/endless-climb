@@ -42,9 +42,14 @@ button:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
 #pads { left: 50%; bottom: var(--low); transform: translateX(-50%); display: flex; gap: 8px; }
 #pads button { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 12px; background: rgb(var(--ink) / .52); font-size: 14px; white-space: nowrap; transition: background .15s, color .15s; }
 #pads b { position: relative; font-weight: 650; } kbd { position: relative; font: 600 12px/1 inherit; font-family: inherit; padding: 4px 6px; border-radius: 5px; background: rgb(255 255 255 / .16); }
-#pads .can { background: rgb(251 248 242 / .94); color: #17222e; } #pads .can kbd { background: rgb(20 32 44 / .13); }
-#pads [data-act="dyno"].can { background: var(--hot); color: #200c02; }
-#pads .busy::before { content: ""; position: absolute; inset: 0; background: #8df07c; transform: scaleX(var(--q, 0)); transform-origin: left; }
+#pads button::before { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: rgb(251 248 242 / .75); transform: scaleX(var(--q, 0)); transform-origin: left; }
+#pads .need { box-shadow: inset 0 0 0 2px var(--hot); } #pads .need::before { background: var(--hot); }
+#pads [data-act="dyno"].busy::before { height: 100%; background: linear-gradient(90deg, #ffb040, #ffb040 64%, #59d865 64%); transform: none; clip-path: inset(0 calc(100% - var(--q, 0) * 100%) 0 0); }
+#pads [data-act="dyno"]:not(.busy)::before { opacity: 0; } #pads .busy::after { content: ""; position: absolute; left: 64%; right: 0; top: 0; bottom: 0; box-shadow: inset 2px 0 0 #59d865; background: rgb(89 216 101 / .22); }
+#pads .busy, #pads .open { color: #0c2410; transition: none; } #pads .air { box-shadow: inset 0 0 0 2px #8df07c; } #pads .open { background: #8df07c; }
+#cue { position: absolute; left: 0; top: 0; padding: 3px 11px; border-radius: 99px; font-size: 14px; font-weight: 700; white-space: nowrap; background: rgb(var(--ink) / .80); color: var(--c, #fff); text-shadow: none; opacity: 0; }
+#cue.on { opacity: 1; } #cue.blue { --c: #8fd0ff; } #cue.hot { --c: #ffab7a; } #cue.crack { --c: #7ff4fb; } #cue.go { background: #8df07c; color: #0c2410; font-size: 20px; } #tag.dim { opacity: 0 !important; }
+.callout.warn b { color: #ffab7a; }
 #pads button:active { background: var(--warm); color: #200c02; }
 #tools { right: var(--pad); bottom: var(--low); display: flex; gap: 6px; }
 #tools button { font-size: 13px; padding: 8px 12px; border-radius: 99px; background: rgb(var(--ink) / .52); } #tools button:hover { background: rgb(var(--ink) / .85); }
@@ -85,14 +90,16 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
 @media (pointer: coarse) {
   .keys { display: none !important; } dl.touch { display: grid; } span.touch { display: inline; } #pads kbd, #hide { display: none; } #mute { display: block; }
   #pads { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); transform: none; justify-content: space-between; align-items: flex-end; }
-  #pads button { justify-content: center; min-width: 88px; height: 64px; border-radius: 18px; padding: 0 10px; font-size: 15px; touch-action: none; } #pads [data-act="dyno"] { order: 9; min-width: 112px; height: 76px; font-size: 19px; }
-  #tools { top: calc(max(18px, env(safe-area-inset-top)) + 88px); bottom: auto; } #tools button { padding: 10px 14px; }
-  #pump { bottom: calc(var(--low) + 88px); } #hint { bottom: calc(var(--low) + 124px); } #callouts { top: max(132px, 22vh); }
+  #pads button { justify-content: center; flex: 1; max-width: 190px; height: 62px; border-radius: 18px; padding: 0 10px; font-size: 17px; touch-action: none; }
+  #tools { bottom: calc(var(--low) + 74px); right: max(10px, env(safe-area-inset-right)); } #tools button { padding: 10px 14px; }
+  #pump { bottom: calc(var(--low) + 78px); } #hint { bottom: calc(var(--low) + 124px); }
 }
 @media (pointer: coarse) and (orientation: portrait) {
-  #pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #pads button { min-width: 0; width: 100%; height: 60px; padding: 0 4px; font-size: 14px; white-space: normal; line-height: 1.1; }
-  #pads [data-act="dyno"] { order: -1; grid-column: 1 / 5; height: 60px; font-size: 19px; }
-  #pump { left: 12px; right: 12px; width: auto; bottom: calc(var(--low) + 138px); display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #pump .track { margin: 0; } #hint { bottom: calc(var(--low) + 214px); } #tools { top: auto; bottom: calc(var(--low) + 164px); right: 12px; } .num { font-size: 32px; } #callouts { top: 128px; }
+  .stat { top: max(8px, env(safe-area-inset-top)); display: flex; align-items: baseline; gap: 7px; } .stat .track, .stat #feet, #pitch, #best { display: none; } .stat .sub { margin: 0; font-size: 13px; } .stat .sub b { font-size: 13px; }
+  .left { left: 12px; } .right { right: 12px; } .num { font-size: 23px; } #combo { margin: 0; } #combo.hot { font-size: 16px; }
+  #pump { left: 12px; right: auto; width: min(calc(100vw - 236px), 190px); } #pump .track { height: 10px; } #tools button { padding: 9px 12px; }
+  #pads button { max-width: none; } #callouts { top: max(48px, calc(env(safe-area-inset-top) + 40px)); left: 12px; } .callout.big b { font-size: 26px; } .callout.bad b { font-size: 32px; }
+  #hint { max-width: calc(100vw - 20px); font-size: 14px; padding: 8px 14px; }
 }
 @media (max-width: 640px) {
   #intro { background: linear-gradient(0deg, rgb(var(--ink) / .92), rgb(var(--ink) / .60) 58%, transparent); padding: 20px 18px; } #intro > :last-child { margin-bottom: 0; }
@@ -100,5 +107,5 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
   .left .track { width: 140px; } .cols { grid-template-columns: 1fr; gap: 20px; } #feet { margin-left: 2px; font-size: 14px; }
 }
 @media (max-height: 620px) { h1 { font-size: 60px; } #quick { font-size: 13px; } }
-@media (max-height: 480px) { h1 br { display: none; } h1 { font-size: 42px; } #lead { margin: 10px 0; font-size: 14px; } .pick button { padding: 7px 12px; } #quick { display: none; } #callouts { top: 118px; } #tools { top: 100px; } }
+@media (max-height: 480px) { h1 br { display: none; } h1 { font-size: 42px; } #lead { margin: 10px 0; font-size: 14px; } .pick button { padding: 7px 12px; } #quick { display: none; } #callouts { top: 118px; } }
 @media (prefers-reduced-motion: reduce) { .callout { animation-name: fade; } @keyframes fade { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } }

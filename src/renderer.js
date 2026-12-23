@@ -135,9 +135,10 @@ export class Renderer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     const nm = Math.min(s.marks.length, MAX_MARK);
     if (nm) {
+      if (s.marksOver) gl.disable(gl.DEPTH_TEST);
       s.marks.slice(0, nm).forEach((m, i) => { const q = rel(m.p), k = 1 - 0.42 / Math.hypot(...q); this.mI.set([q[0] * k, q[1] * k, q[2] * k, m.size * k], i * 4); this.mJ.set([...m.col, m.kind + Math.min(Math.max(m.a, 0), 0.985)], i * 4); });
       upload(gl, this.marks.buffers[0], this.mI, nm * 4); upload(gl, this.marks.buffers[1], this.mJ, nm * 4);
-      use(gl, this.prog.mark, { uVP: VP, uRight: R, uUp: U, uTime: s.time }); gl.bindVertexArray(this.marks.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nm);
+      use(gl, this.prog.mark, { uVP: VP, uRight: R, uUp: U, uTime: s.time }); gl.bindVertexArray(this.marks.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nm); gl.enable(gl.DEPTH_TEST);
     }
     if (s.particles.n) { upload(gl, this.puffs.buffers[0], s.particles.I, s.particles.n * 4); upload(gl, this.puffs.buffers[1], s.particles.J, s.particles.n * 4); use(gl, this.prog.puff, env, { uRight: R, uUp: U }); gl.bindVertexArray(this.puffs.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, s.particles.n); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);

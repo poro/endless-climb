@@ -3,21 +3,21 @@ import { SEC, wallZ, wallN, pathX, areteX } from './routes.js';
 import { rng, clamp, mix, ss, lerp3, cross, flat, mad, add, sub, mul, norm, noise2, TAU } from './math.js';
 import { Builder } from './builder.js';
 
-/** Pump per second, colour of its ring, label and what it is good for. */
+/** Pump per second, colour of its ring (green rest, amber tiring, blue balance, gold jump), label and what it is good for. */
 export const TYPES = {
-  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.97, 1.02, 0.85] },
-  crimp:      { pump: 0.082, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.06, 0.98, 0.80] },
-  sloper:     { pump: 0.105, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [1.00, 0.92, 1.03] },
-  pinch:      { pump: 0.062, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.10, 0.91, 0.90] },
-  sidepull:   { pump: 0.066, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.88, 0.97, 1.08] },
-  crack:      { pump: 0.034, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.86, 0.96, 0.95] },
-  undercling: { pump: 0.066, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.02, 0.98, 0.92] },
-  dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.26, 0.80, 0.56] },
+  jug:        { pump: -0.075, col: [0.30, 0.95, 0.38], label: 'Jug, rest', tint: [0.97, 1.02, 0.85] },
+  crimp:      { pump: 0.105, col: [1.0, 0.24, 0.03], label: 'Crimp, be quick', tint: [1.06, 0.98, 0.80] },
+  sloper:     { pump: 0.125, col: [1.0, 0.15, 0.03], label: 'Sloper, be quick', tint: [1.00, 0.92, 1.03] },
+  pinch:      { pump: 0.078, col: [1.0, 0.27, 0.10], label: 'Pinch', tint: [1.10, 0.91, 0.90] },
+  sidepull:   { pump: 0.068, col: [0.16, 0.52, 1.0], label: 'Sidepull, lean', tint: [0.88, 0.97, 1.08] },
+  crack:      { pump: 0.034, col: [0.10, 0.88, 0.95], label: 'Crack, keep the beat', tint: [0.86, 0.96, 0.95] },
+  undercling: { pump: 0.066, col: [0.86, 0.72, 1.0], label: 'Roof, step up', tint: [1.02, 0.98, 0.92] },
+  dyno:       { pump: -0.030, col: [1.0, 0.88, 0.06], label: 'Dyno', tint: [1.26, 0.80, 0.56] },
 };
-export const REACH_X = 1.10, REACH_Y = 1.16, DYNO = 2.75, CHUNK = 8;
+export const REACH_X = 1.10, REACH_Y = 1.16, DYNO = 2.75, CHUNK = 8, LIP = 0.46;
 
 export class Wall {
-  constructor(route, seed = 7) { this.route = route; this.seed = seed; this.holds = []; this.path = []; this.draws = []; this.cracks = []; this.nextSec = 0; this.uid = 0; this.ensure(SEC); }
+  constructor(route, seed = 7) { this.route = route; this.seed = seed; this.holds = []; this.path = []; this.draws = []; this.cracks = []; this.forks = []; this.nextSec = 0; this.uid = 0; this.ensure(SEC); }
   ensure(y) { while (this.nextSec * SEC < y + 26) this.sector(this.nextSec++); }
 
   put(x, y, type, o = {}) {
@@ -28,15 +28,30 @@ export class Wall {
   }
 
   sector(s) {
-    const r = this.route, R = rng(this.seed * 131 + r.index, s + 1), base = s * SEC, top = base + SEC - 0.30, bag = r.bag.map((k) => [R(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-    let side = R() < 0.5 ? -1 : 1, y;
-    const next = (dy, type, spread = 0.25, o = {}) => { y += dy; side = -side; const h = this.put(pathX(y) + side * spread + (R() - 0.5) * 0.16, y, type, { side, path: true, size: mix(0.88, 1.15, R()), rot: (R() - 0.5) * 0.35, ...o }); return h; };
+    const r = this.route, R = rng(this.seed * 131 + r.index, s + 1), base = s * SEC, top = base + SEC - LIP, bag = r.bag.map((k) => [R(), k]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
+    let side = R() < 0.5 ? -1 : 1, y, guard = 0, since = 0;
+    const next = (dy, type, spread = 0.25, o = {}) => { y += dy; side = -side; const q = this.path.at(-1), x = pathX(y) + side * spread + (R() - 0.5) * 0.16, h = this.put(q && s + guard > 0 ? clamp(x, q.x - 0.78, q.x + 0.78) : x, y, type, { side, path: true, size: mix(0.88, 1.15, R()), rot: (R() - 0.5) * 0.35, ...o }); return h; };
     const soft = () => { const k = R(), hard = clamp(0.25 + s * 0.05, 0, 0.6); return k < 0.40 - hard * 0.3 ? 'jug' : k < 0.62 ? 'crimp' : k < 0.80 ? 'pinch' : 'sloper'; };
-    const extra = (h) => { if (R() < 0.8) { const sd = R() < 0.55 ? -h.side : h.side, x = h.x + sd * mix(0.48, 0.72, R()), yy = h.y + (R() - 0.5) * 0.28; if (x > areteX(yy) + 0.5 && x < 3.4) this.put(x, yy, soft(), { side: sd, size: 0.85 + R() * 0.2, rot: (R() - 0.5) * 0.5 }); } };
-    if (s === 0) { y = 1.62; side = 1; next(0, 'jug', 0.22); next(0.06, 'jug', 0.22); } else { y = base - 0.30; }
-    let guard = 0;
+    const extra = (h) => { if (R() < 0.55) { const sd = R() < 0.55 ? -h.side : h.side, x = h.x + sd * mix(0.48, 0.72, R()), yy = h.y + (R() - 0.5) * 0.28; if (x > areteX(yy) + 0.5 && x < 3.4) this.put(x, yy, soft(), { side: sd, size: 0.85 + R() * 0.2, rot: (R() - 0.5) * 0.5 }); } };
+    if (s === 0) { y = 1.62; side = 1; next(0, 'jug', 0.22); next(0.06, 'jug', 0.22); } else { y = base - LIP; }
+    /** Two lines between a pair of jugs. The easy one is the path; the bold one is shorter, tiring and worth more. */
+    const fork = (jump) => {
+      const base = next(0.58, 'jug', 0.12), sd = R() < 0.5 ? -1 : 1, H = jump ? mix(2.75, r.id === 'patagonia' ? 3.35 : 3.05, R()) : mix(2.7, 2.95, R()), k = R(), A = [], B = [], y0 = y;
+      const at = (dy, s2, w, type, o = {}) => ({ x: pathX(y0 + dy) + s2 * w, y: y0 + dy, type, ...o }), jit = () => (R() - 0.5) * 0.10;
+      if (k < 0.36) { const g = [0.56, 1.08, 1.62, 2.16]; ['pinch', 'jug', 'crimp', 'jug'].forEach((t, i) => A.push(at(g[i] * H / 2.75, -sd, [0.56, 0.80, 0.66, 0.50][i] + jit(), t, { side: i % 2 ? -sd : sd, size: t === 'jug' ? 1.2 : 1 }))); }
+      else if (k < 0.68) { const g = [0.55, 1.10, 1.65, 2.18]; ['sidepull', 'sidepull', 'jug', 'crimp'].forEach((t, i) => A.push(at(g[i] * H / 2.75, -sd, [0.54, 0.80, 0.70, 0.48][i] + jit(), t, { side: i % 2 ? -sd : sd }))); }
+      else for (let i = 0; i < 5; i++) A.push(at((0.52 + i * 0.44) * H / 2.8, -sd, 0.62 + 0.06 * Math.sin(i * 1.4), 'crack', { side: sd }));
+      if (jump) { B.push(at(0.52, sd, 0.50, 'crimp', { side: sd })); B.push(at(H - 0.52, sd, 0.42, 'dyno', { side: sd, size: 1.1 })); }
+      else { const n = 3; for (let i = 0; i < n; i++) B.push(at(H * (i + 1) / (n + 1), sd, 0.60 + (i % 2 ? 0.16 : -0.12) + jit(), i % 2 ? 'sloper' : 'crimp', { side: i % 2 ? sd : -sd })); }
+      const f = { base, end: null, easy: [], bold: [], kind: jump ? 'dyno' : 'crimp', done: false };
+      for (const [o, bold] of [...A.map((q) => [q, false]), ...B.map((q) => [q, true])].sort((p, q) => p[0].y - q[0].y)) { const { x, y: yy, type, ...rest } = o; (bold ? f.bold : f.easy).push(this.put(x, yy, type, { rot: (R() - 0.5) * 0.3, path: bold ? -1 : true, bold, ...rest })); }
+      if (f.easy[0].type === 'crack') this.cracks.push(f.easy);
+      y = y0 + H; side = -side; f.end = this.put(pathX(y) + jit(), y, 'jug', { side, path: true, size: 1.2, fork: f }); this.forks.push(f);
+    };
     while (top - y > 2.2 && guard++ < 20) {
-      const kind = bag[(guard - 1) % bag.length], room = top - y;
+      const kind = s === 0 && guard === 1 ? 'ladder' : bag[(guard - 1) % bag.length]; let room = top - y;
+      if (kind === 'dyno' || since > 0) { if (room > 4.4) { fork(kind === 'dyno'); since = 0; if (kind === 'dyno') continue; room = top - y; } }
+      since++;
       if (kind === 'ladder') for (let i = 0; i < 4 && top - y > 1.5; i++) extra(next(mix(0.50, 0.70, R()), soft()));
       else if (kind === 'crack' && room > 3.4) {
         next(0.6, 'jug');
@@ -46,19 +61,14 @@ export class Wall {
       } else if (kind === 'gaston' && room > 3) {
         for (let i = 0; i < 3; i++) next(mix(0.52, 0.64, R()), 'sidepull', 0.30);
         extra(next(0.6, 'jug'));
-      } else if (kind === 'dyno' && room > 4.2) {
-        next(0.56, 'crimp'); next(0.34, 'jug', 0.2);
-        const gap = mix(1.72, r.id === 'patagonia' ? 2.45 : 2.15, R());
-        y += gap; side = -side;
-        this.put(pathX(y) + side * mix(0.05, 0.5, R()), y, 'dyno', { side, path: true, size: 1.1 });
       } else if (kind === 'heel' && room > 2.8) {
         next(0.6, 'pinch'); next(0.5, 'undercling', 0.16); extra(next(0.72, 'jug', 0.30, { size: 1.25 }));
       } else if (room > 2.2) extra(next(0.6, soft()));
     }
     const n = Math.max(1, Math.ceil((top - y) / 0.74)), dy = (top - y) / n;
     for (let i = 0; i < n - 1; i++) extra(next(dy, i % 2 ? 'crimp' : 'jug'));
-    y = top; side = -side;
-    this.put(pathX(y) + side * 0.12, y, 'jug', { lip: true, side, path: true, size: 1.7, sector: s });
+    y = top; side = -side; const lq = this.path.at(-1);
+    this.put(clamp(pathX(y) + side * 0.12, lq.x - 0.75, lq.x + 0.75), y, 'jug', { lip: true, side, path: true, size: 1.7, sector: s });
     // Protection about every fourth hold.
     if (r.fall === 'rope') for (const h of this.path) if (h.y > base && h.y <= top + 0.01 && (h.path % 4 === 1 || h.lip)) {
       const x = h.x + (h.side >= 0 ? 0.46 : -0.46), yy = h.y - 0.10, z = wallZ(r, x, yy);

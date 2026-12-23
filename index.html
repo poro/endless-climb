@@ -28,13 +28,12 @@
     <div id="pump"><span>Forearm pump</span><div class="track"><i id="pumpbar"></i></div></div>
     <div id="hint" role="status"></div>
     <div id="tag" aria-hidden="true"></div>
+    <div id="cue" aria-hidden="true"></div>
   </div>
 
   <div id="pads" role="group" aria-label="Moves">
+    <button data-act="step"><b>Step up</b><kbd>F</kbd></button>
     <button data-act="dyno"><b>Dyno</b><kbd>Space</kbd></button>
-    <button data-act="gaston"><b>Gaston</b><kbd>J</kbd></button>
-    <button data-act="leche"><b>Lêche</b><kbd>K</kbd></button>
-    <button data-act="heel"><b>Heel / Mantle</b><kbd>L</kbd></button>
     <button data-act="chalk"><b>Chalk</b><kbd>C</kbd></button>
   </div>
   <div id="tools">
@@ -52,7 +51,7 @@
 
   <main id="intro">
     <h1>Endless <br>Climb</h1>
-    <p id="lead">Four famous walls, no summit. Pick a hold and go; you choose where, your climber works out how.</p>
+    <p id="lead">Four famous walls, no summit. Read the holds, keep a steady rhythm, mind your feet.</p>
     <div class="pick" role="group" aria-label="Choose your crag">
       <button data-pick="el-capitan" aria-pressed="true"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 42V25l6-4 3-12 9-5 14 2 8 9 3 13 13 5v9z"/></svg><b>El Capitan</b><span>Big wall, rope falls</span><em data-best="el-capitan"></em></button>
       <button data-pick="mallorca" aria-pressed="false"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 36V18C10 7 20 4 32 4s22 4 24 14v18H43V25c0-7-5-10-11-10s-11 3-11 10v11z"/><path d="M2 40q5-4 10 0t10 0 10 0 10 0 10 0 10 0" fill="none" stroke="currentColor" stroke-width="3"/></svg><b>Mallorca</b><span>Es Pontas, sea below</span><em data-best="mallorca"></em></button>
@@ -60,7 +59,7 @@
       <button data-pick="patagonia" aria-pressed="false"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M2 42l9-16 5 5 6-16 4 4 7-17 6 14 4-3 5 15 5-6 9 20z"/></svg><b>Fitz Roy</b><span>Patagonia, huge dynos</span><em data-best="patagonia"></em></button>
     </div>
     <div class="row"><button id="go" class="main">Start climbing</button><button id="how" class="ghost">All controls</button></div>
-    <p id="quick"><span class="keys"><b>Click</b> a ringed hold, or <b>Q</b> / <b>E</b> to grab with left or right. Hold <b>Space</b> to dyno.</span><span class="touch"><b>Tap</b> a ringed hold to climb to it. Hold <b>Dyno</b> to jump.</span></p>
+    <p id="quick"><span class="keys"><b>Click</b> ringed holds in a steady rhythm. <b>F</b> steps up when the legs stretch, <b>A</b> / <b>D</b> lean. Hold <b>Space</b> to jump, press again to catch.</span><span class="touch"><b>Tap</b> ringed holds in a steady rhythm. <b>Step up</b> when the legs stretch. <b>Drag</b> to lean.</span></p>
     <p id="where"></p>
   </main>
 
@@ -69,29 +68,27 @@
       <h2>Controls</h2>
       <div class="cols">
         <dl class="keys">
-          <div><dt>Click a hold</dt><dd>Grab it with the best hand. Right click uses the right hand, Shift click the left</dd></div>
-          <div><dt>W A S D</dt><dd>Lean and aim at another hold</dd></div>
-          <div><dt>Q&ensp;E</dt><dd>Grab the target, left or right hand (Enter picks for you)</dd></div>
-          <div><dt>Space</dt><dd>Hold to coil, let go in the green to dyno. Or pull back on the climber and release</dd></div>
-          <div><dt>J</dt><dd>Gaston: lock a sidepull, stop the barn door</dd></div>
-          <div><dt>K</dt><dd>Lêche / Layback: walk up a crack</dd></div>
-          <div><dt>L</dt><dd>Heel hook, or mantle on a ledge</dd></div>
-          <div><dt>C</dt><dd>Chalk up and shake out. Best on a jug</dd></div>
-          <div><dt>Z X F</dt><dd>Step the left foot, right foot or lower foot up</dd></div>
+          <div><dt>Click a hold</dt><dd>Climb to it. Steady wins: frantic clicking makes a hand slip, and two quick slips are a fall</dd></div>
+          <div><dt>F, Z, X</dt><dd>Step up when the legs stretch, at a ledge or under a roof. Or click a foothold</dd></div>
+          <div><dt>A, D</dt><dd>Lean. On a blue sidepull, lean the way its arrow points</dd></div>
+          <div><dt>Space</dt><dd>Hold to coil, let go in the green, press again when the ring closes to catch</dd></div>
+          <div><dt>K</dt><dd>Pull up a crack. An even beat rests your arms</dd></div>
+          <div><dt>C</dt><dd>Chalk up. Best on a green jug</dd></div>
+          <div><dt>W A S D, Q E</dt><dd>Aim, then grab with left or right (Enter picks)</dd></div>
+          <div><dt>J, L</dt><dd>Lock a sidepull, heel hook or mantle</dd></div>
           <div><dt>R P N H M</dt><dd>Restart, pause, sound, hide HUD, menu</dd></div>
         </dl>
         <dl class="touch">
-          <div><dt>Tap a hold</dt><dd>Climb to it</dd></div>
-          <div><dt>Hold Dyno</dt><dd>Coil, let go in the green. Or pull back on the climber and release</dd></div>
-          <div><dt>Drag</dt><dd>Lean and aim</dd></div>
-          <div><dt>Gaston</dt><dd>Lock a sidepull, stop the barn door</dd></div>
-          <div><dt>Lêche</dt><dd>Layback up a crack</dd></div>
-          <div><dt>Heel / Mantle</dt><dd>High foot, or press out a ledge</dd></div>
-          <div><dt>Chalk</dt><dd>Shake out. Best on a jug</dd></div>
+          <div><dt>Tap a hold</dt><dd>Climb to it. Steady wins: frantic tapping makes a hand slip, and two quick slips are a fall</dd></div>
+          <div><dt>Step up</dt><dd>When the legs stretch, at a ledge or under a roof. Or tap a foothold, or swipe up at the feet</dd></div>
+          <div><dt>Drag</dt><dd>Lean. On a blue sidepull, drag the way its arrow points. On a crack, drag up</dd></div>
+          <div><dt>Dyno</dt><dd>Hold, let go in the green, then tap anywhere when the ring closes. Or pull back on the climber</dd></div>
+          <div><dt>Chalk</dt><dd>Rest. Best on a green jug</dd></div>
         </dl>
         <ul id="legend">
-          <li style="--c:#a6f9b4">Jug <span>rest here</span></li><li style="--c:#ffe780">Crimp <span>tiring</span></li><li style="--c:#dcb8ff">Sloper <span>very tiring</span></li><li style="--c:#ffaed6">Pinch</li>
-          <li style="--c:#8cdcff">Sidepull <span>Gaston</span></li><li style="--c:#72f5e4">Crack <span>Lêche / Layback</span></li><li style="--c:#fff9ea">Undercling</li><li style="--c:#ffa158">Dyno target <span>jump</span></li>
+          <li style="--c:#93f8a6">Green <span>jug: rest here</span></li><li style="--c:#ffb861">Amber <span>crimp, sloper, pinch: move on quickly</span></li>
+          <li style="--c:#6fbeff">Blue <span>sidepull: lean with the arrow</span></li><li style="--c:#59f0f8">Cyan <span>crack: keep the beat</span></li>
+          <li style="--c:#efdcff">Violet <span>roof: step up first</span></li><li style="--c:#ffe64f">Gold <span>dyno: jump and catch</span></li>
         </ul>
       </div>
       <button id="closehelp" class="main">Got it</button>

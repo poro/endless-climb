@@ -48,6 +48,11 @@ export class Audio {
   twang() { if (!this.ctx) return; this.thud(1.2, 90); const t = this.ctx.currentTime; this.note(98, t, 0.22, 0.7, 'triangle'); this.note(147, t, 0.10, 0.5, 'triangle'); this.metal(); }
   splash() { this.thud(1.5, 120); this.puff(2.0, 1000, 1.5, 0.3, 0.35); this.puff(1.1, 3600, 1.0, 0.4, 0.5); setTimeout(() => this.puff(0.8, 2600, 1.9, 0.3, 0.6), 260); if (this.ctx) { const t = this.ctx.currentTime; for (let i = 0; i < 16; i++) this.note(rand(280, 900), t + 0.5 + rand(0, 1.3), 0.035, 0.08); } }
   pads() { this.thud(1.4, 85); this.puff(0.9, 420, 0.35, 0.5); this.puff(0.3, 1800, 0.5, 0.4); }
+  /** Skin skidding on rock. */
+  slip() { this.puff(1.1, 2600, 0.20, 1.6, 0.35); this.thud(0.45, 120); }
+  /** The catch window is open: now. */
+  cue() { if (!this.ctx) return; const t = this.ctx.currentTime; this.note(1568, t, 0.10, 0.12, 'triangle'); this.note(2349, t + 0.03, 0.05, 0.14); }
+  creak() { this.puff(0.35, 380, 0.40, 5, 1.8); }
   chime(step = 0) { if (!this.ctx) return; [0, 2, 4].forEach((off, k) => { const n = step + off, semi = Math.min(SCALE[n % 5] + 12 * Math.floor(n / 5), 28), t = this.ctx.currentTime + k * 0.07; this.note(523.25 * Math.pow(2, semi / 12), t, 0.09, 0.6); this.note(523.25 * Math.pow(2, semi / 12) * 2.76, t, 0.022, 0.25); }); }
   tick() { if (this.ctx) this.note(1250, this.ctx.currentTime, 0.018, 0.05, 'triangle'); }
 }

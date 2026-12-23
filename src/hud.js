@@ -3,6 +3,7 @@ import { TYPES } from './wall.js';
 import { SEC } from './routes.js';
 import { MOVES } from './climber.js';
 
+const MEANING = { jug: 'Jug · Rest', crimp: 'Crimp · Fast', sloper: 'Sloper · Fast', pinch: 'Pinch · Fast', crack: 'Crack · Rhythm', undercling: 'Roof · Step up' };
 const $ = (id) => document.getElementById(id), fmt = (n) => Math.round(n).toLocaleString('en-US');
 export class Hud {
   constructor() { this.e = Object.fromEntries(['height', 'feet', 'sector', 'pitch', 'pitchbar', 'score', 'best', 'combo', 'combobar', 'pump', 'pumpbar', 'callouts', 'tag', 'veil', 'hint', 'cue'].map((k) => [k, $(k)])); this.pads = [...document.querySelectorAll('#pads button')]; this.last = {}; this.e.dynoLabel = this.pads[1].querySelector('b'); }
@@ -14,7 +15,15 @@ export class Hud {
     this.e.combo.classList.toggle('hot', c.combo >= 2); this.e.pitchbar.style.transform = `scaleX(${f})`; this.e.combobar.style.transform = `scaleX(${Math.max(0, c.comboT / 9)})`;
     this.e.pumpbar.style.transform = `scaleX(${c.pump})`; this.e.pump.classList.toggle('mid', c.pump > 0.5); this.e.pump.classList.toggle('high', c.pump > 0.78);
     const T = c.state === 'climb' && playing ? c.target : null, tag = this.e.tag;
-    if (T) { const q = cam.project(T.p), dy = c.range(T) === 1; this.e.tag.style.transform = `translate(${q[0] * w > w - 175 ? q[0] * w - 34 - tag.offsetWidth : q[0] * w + (w < 700 ? 24 : 34)}px, ${q[1] * h - 13}px)`; t('tag', dy ? 'Dyno' : T.lip ? 'Ledge' : TYPES[T.type].label); tag.style.setProperty('--c', `rgb(${TYPES[T.type].col.map((x) => Math.round(255 * Math.sqrt(x))).join(' ')})`); }
+    if (T) { const q = cam.project(T.p), dy = c.range(T) === 1, sx = q[0] * w, sy = q[1] * h, W = tag.offsetWidth, H = tag.offsetHeight;
+      // Sit beside the hold, or below it when there is no room (screen edge or the top HUD).
+      let x = sx + (w < 700 ? 26 : 36), y = sy - H / 2;
+      if (x + W > w - 8) x = sx - (w < 700 ? 26 : 36) - W;
+      if (y < 64 || x < 8 || x + W > w - 8) { x = sx - W / 2; y = sy + (w < 700 ? 26 : 34); }
+      x = Math.min(Math.max(x, 8), w - W - 8); y = Math.min(Math.max(y, 64), h - H - 8);
+      tag.style.transform = `translate(${x}px, ${y}px)`;
+      t('tag', dy || T.type === 'dyno' ? 'Dyno · Hold & catch' : T.lip ? 'Ledge · Step up' : T.type === 'sidepull' ? 'Sidepull · Lean ' + (c.leanDir(T) < 0 ? '←' : '→') : MEANING[T.type] || TYPES[T.type].label);
+      tag.style.setProperty('--c', `rgb(${TYPES[T.type].col.map((x) => Math.round(255 * Math.sqrt(x))).join(' ')})`); }
     tag.classList.toggle('on', !!T);
     this.cue(c, cam, w, h, playing);
     const [step, dyno, chalk] = this.pads, air = c.state === 'air', hot = c.over || !!c.gate;

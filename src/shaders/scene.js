@@ -143,7 +143,7 @@ void main(){
   ha = smoothstep(.17,.02,abs(r-.76))*.34;
   if(kind<.5) m = RING(.74,.050)+smoothstep(.74,.2,r)*.08;                 // reachable
   else if(kind<1.5) m = RING(.74,.06)*smoothstep(.30,.36,abs(fract(a/6.2832*8.+uTime*.25)-.5)*1.6)+smoothstep(.74,.3,r)*.08;   // dyno
-  else if(kind<2.5){ float p = .80+.05*sin(uTime*5.); m = RING(p,.055)*smoothstep(.12,.17,abs(fract(a/1.5708+.5)-.5))+RING(.52,.03)*.7+smoothstep(.55,.0,r)*.14; } // target
+  else if(kind<2.5){ float p = .80; m = RING(p,.055)*smoothstep(.12,.17,abs(fract(a/1.5708+.5)-.5))+RING(.52,.03)*.7+smoothstep(.55,.0,r)*.14; } // target
   else if(kind>3.5&&kind<6.5){ vec2 q = kind<4.5?vec2(-vQ.x,vQ.y):kind<5.5?vQ:vec2(vQ.y,vQ.x); float w = fwidth(q.x)*1.2, sx = q.x+abs(q.y)*.75; m = 0.;
     for(int i=0;i<2;i++) m = max(m,smoothstep(.13+w,.13-w*.2,abs(sx-.02-.52*float(i)))*(i==0?.6:1.)); m *= smoothstep(.62+w,.62-w*.2,abs(q.y)); ha = smoothstep(.95,.2,r)*.38; }
   else if(kind>6.5&&kind<7.5){ m = smoothstep(.60+aa,.60-aa,r); ha = smoothstep(1.,.5,r)*.45; }

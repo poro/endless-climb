@@ -8,7 +8,7 @@ export class Camera {
     const port = asp < 0.8, air = c.state === 'air', drop = c.state === 'fall' || c.state === 'hang' || c.state === 'down';
     let g;
     if (mode === 'title') g = port ? { dist: 6.6, yaw: 0.80, pitch: 0.10, bias: 0.05, lift: -1.35, fov: 0.98 } : { dist: 5.6, yaw: 0.72 + 0.04 * Math.sin(c.time * 0.13), pitch: 0.13, bias: 0.31, lift: 0.18, fov: 0.80 };
-    else g = port ? { dist: 5.9, yaw: 0.86, pitch: 0.22, bias: 0.02, lift: 0.62, fov: 0.98 } : { dist: 4.05, yaw: 0.80, pitch: 0.25, bias: 0.14, lift: 0.46, fov: 0.88 };
+    else g = port ? { dist: 5.9, yaw: 0.86, pitch: 0.22, bias: 0.09, lift: 0.60, fov: 0.98 } : { dist: 4.05, yaw: 0.80, pitch: 0.25, bias: 0.14, lift: 0.46, fov: 0.88 };
     const need = c.target && c.state === 'climb' && mode !== 'title' ? clamp((c.target.y - c.pel[1] - 1.75) / 1.6) : 0;   // make room for a jump before it happens
     g.dist += need * 1.3; g.lift += need * 0.45;
     if (c.coiling) { g.dist += 0.4; g.lift += port ? 0.5 : 0.3; g.fov += 0.04; }

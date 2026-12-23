@@ -10,7 +10,7 @@ function tree(b, x, z, h, R, kind) {
   for (let i = 0; i < n; i++) {
     const t = kind === 'pine' ? mix(0.62, 1.0, i / n) : mix(0.34, 1.0, i / n), a = R() * TAU, d = h * (kind === 'pine' ? 0.17 : 0.15) * (1.15 - t * 0.7) * (0.5 + R()), c = at(t), e = add(c, [Math.cos(a) * d, h * 0.03, Math.sin(a) * d]);
     b.special = 0; b.tube([add(c, [0, -0.5, 0]), e], [r * 0.3, r * 0.12], bark(0.7, 0), { seg: 5, sub: 1, cap: false });
-    b.special = -1; const g = kind === 'pine' ? [0.075, 0.125, 0.045] : [0.20, 0.25, 0.055], q = 0.75 + 0.5 * R(), s = h * (kind === 'pine' ? 0.105 : 0.12) * (0.7 + 0.6 * R());
+    b.special = -1; const g = kind === 'pine' ? [0.075, 0.125, 0.045] : [0.13, 0.20, 0.030], q = 0.75 + 0.5 * R(), s = h * (kind === 'pine' ? 0.105 : 0.12) * (0.7 + 0.6 * R());
     for (const k of [1, 0.72]) b.ball(e, s * k, mul(g, q), 0.02, [1.25, kind === 'pine' ? 0.55 : 0.85, 1.25], 14);
   }
   b.special = 0;

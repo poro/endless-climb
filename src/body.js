@@ -86,8 +86,8 @@ function dress(b, j, k, c) {
     b.tube([E, mad(E, fd, 0.035), mad(E, fd, 0.085), mad(E, fd, 0.15), mad(E, fd, 0.21), mad(W, fd, -0.02)], [0.036, 0.046, 0.051, 0.040, 0.029, 0.025], pumpC, { gloss: 0.16, seg: 16 });
     b.ball(mad(E, ef, 0.014), 0.031, mul(skin, 1.08), 0.12, [1, 1, 1], 10);
     if (k.sleeve === 1) { mat(2); b.tube([mad(h, side, -s * 0.05), h, lerp3(h, E, 0.5), E, lerp3(E, W, 0.45), lerp3(E, W, 0.88)], [0.074, 0.084, 0.066, 0.053, 0.058, 0.040], (t) => (t > 0.95 ? k.trim : k.top), { gloss: 0.18, seg: 16 }); b.ball(mad(E, ef, 0.020), 0.045, mul(k.top, 0.72), 0.14, [1, 1, 1], 12); }
-    else if (k.sleeve) { mat(2); b.tube([mad(h, side, -s * 0.05), h, mad(h, ud, 0.08), mad(h, ud, 0.150)], [0.072, 0.083, 0.076, 0.074], (t) => (t > 0.90 ? k.trim : k.top), { gloss: 0.08, seg: 16 }); }
-    else b.ball(mad(mad(h, side, s * 0.012), front, -0.012), 0.066, skin, 0.16, [1, 1.05, 0.95], 14);          // deltoid cap
+    else if (k.sleeve) { mat(2); b.tube([mad(h, side, -s * 0.05), h, mad(h, ud, 0.08), mad(h, ud, 0.150)], [0.070, 0.077, 0.073, 0.073], (t) => (t > 0.90 ? k.trim : k.top), { gloss: 0.08, seg: 16 }); }
+    else b.ball(mad(mad(h, side, s * 0.012), front, -0.012), 0.061, skin, 0.16, [1, 1.1, 1], 14);          // deltoid cap
     hand(b, W, fd, i, c, k);
   }
   mat(TOP);
@@ -102,11 +102,11 @@ function dress(b, j, k, c) {
   b.tube([HB(0, -0.10, 0.01), HB(0, -0.03, 0.012), HB(0, 0.055, 0.004)], [0.118, 0.158, 0.142], k.legs, { side: hs, flat: 0.72, sub: 4, seg: 18, gloss: 0.08 });
   for (const s of [-1, 1]) b.ball(HB(s * 0.070, -0.055, 0.052), 0.082, k.legs, 0.08, [1, 1.05, 0.9], 12);
   b.tube([HB(0, 0.045, 0.004), HB(0, 0.072, 0.004)], [0.146, 0.143], k.harness ? [0.05, 0.055, 0.065] : k.trim, { side: hs, flat: 0.75, sub: 1, seg: 18, gloss: 0.2 });
-  mat(0); b.tube([HB(0, 0.050, 0.004), HB(0, 0.062, 0.004)], [0.151, 0.151], [0.10, 0.10, 0.11], { side: hs, flat: 0.76, sub: 1, seg: 18, gloss: 0.2 });   // chalk bag belt
+  mat(0); b.tube([HB(0, 0.050, 0.004), HB(0, 0.062, 0.004)], [0.151, 0.151], [0.10, 0.10, 0.11], { side: hs, flat: 0.76, sub: 1, seg: 18, gloss: 0.2, cap: false });   // chalk bag belt
   // Chalk bag: stiff rim, fleece and chalk inside, a trim band, a brush in its loop.
   const bg = HB(0.0, -0.012, 0.172), ug = norm(add(spine, [0, 0, 0.30])), bs = flat(hs, ug); mat(2);
   b.tube([mad(bg, ug, -0.105), mad(bg, ug, -0.07), mad(bg, ug, 0.0), mad(bg, ug, 0.056)], [0.044, 0.056, 0.060, 0.063], (t) => (t > 0.42 && t < 0.60 ? k.bag2 || [0.93, 0.90, 0.82] : k.bag), { gloss: 0.10, sub: 4, seg: 16 }); mat(0);
-  b.tube([mad(bg, ug, 0.048), mad(bg, ug, 0.064)], [0.068, 0.067], [0.05, 0.05, 0.06], { sub: 1, gloss: 0.2, seg: 16 });
+  b.tube([mad(bg, ug, 0.048), mad(bg, ug, 0.064)], [0.068, 0.067], [0.05, 0.05, 0.06], { sub: 1, gloss: 0.2, seg: 16, cap: false });
   b.ball(mad(bg, ug, 0.066), 0.056, [0.74, 0.735, 0.71], 0.02, [1, 0.28, 1], 14);
   b.tube([add(mad(bg, bs, 0.066), [0, -0.06, 0]), add(mad(bg, bs, 0.074), [0, 0.075, 0])], [0.007, 0.007], [0.62, 0.40, 0.18], { seg: 6, sub: 1 }); b.tube([add(mad(bg, bs, 0.074), [0, 0.065, 0]), add(mad(bg, bs, 0.077), [0, 0.105, 0])], [0.011, 0.012], [0.90, 0.88, 0.80], { seg: 6, sub: 1 });
   if (k.harness) {

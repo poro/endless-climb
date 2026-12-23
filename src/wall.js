@@ -5,11 +5,11 @@ import { Builder } from './builder.js';
 
 /** Pump per second, colour of its ring, label and what it is good for. */
 export const TYPES = {
-  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.84, 0.98, 0.80] },
+  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.92, 1.02, 0.82] },
   crimp:      { pump: 0.082, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.06, 0.98, 0.80] },
-  sloper:     { pump: 0.105, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [0.92, 0.86, 1.04] },
-  pinch:      { pump: 0.062, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.06, 0.86, 0.88] },
-  sidepull:   { pump: 0.066, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.82, 0.92, 1.08] },
+  sloper:     { pump: 0.105, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [1.00, 0.92, 1.03] },
+  pinch:      { pump: 0.062, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.10, 0.91, 0.90] },
+  sidepull:   { pump: 0.066, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.88, 0.97, 1.08] },
   crack:      { pump: 0.034, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.86, 0.96, 0.95] },
   undercling: { pump: 0.066, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.02, 0.98, 0.92] },
   dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.26, 0.80, 0.56] },
@@ -126,9 +126,9 @@ function holdMesh(b, h, r, y0, step) {
       const v = k / K, u = (m / M) * TAU, cu = Math.cos(u), su = Math.sin(u), q = Math.min(v / BODY, 1), t = clamp((v - BODY) / (1 - BODY)), p = P[k * W + m];
       let n = norm(cross(sub(at(k + 1, m), at(Math.max(k - 1, 0), m)), sub(at(Math.max(k, 1), m + 1), at(Math.max(k, 1), m - 1)))); if (t > 0) n = norm(add(mul(n, 1 - t), mul(N, t + 0.05)));
       // Baked occlusion: dark where the body meets the wall, darkest underneath and inside the pocket.
-      const f = hole(cu, su, q) * (1 - ss(0, 0.6, t)), under = clamp(0.35 - su * 0.75), dk = (1 - contact * Math.pow(q, 5) * (0.35 + 0.65 * under) * (1 - ss(0, 1, t))) * (1 - 0.80 * f), hold = 1 - ss(0, 0.8, t);
+      const f = hole(cu, su, q) * (1 - ss(0, 0.6, t)), under = clamp(0.35 - su * 0.75), dk = (1 - contact * Math.pow(q, 5) * (0.15 + 0.85 * under) * (1 - ss(0, 1, t))) * (1 - (pocket && pocket[1] ? 0.80 : 0.55) * f), hold = 1 - ss(0, 0.8, t);
       const ch = t > 0 ? clamp(chalk(cu, su, 1)) * 0.6 * (1 - ss(0, 0.7, t)) : clamp(chalk(cu, su, q));
-      b.vert([p[0], p[1] - y0, p[2]], n, mul(lerp3([1, 1, 1], tint, hold), dk), ch * (1 - f * 0.7), mix(A[m], 0.62, 1 - t) * mix(1, 0.8, f), hold);
+      b.vert([p[0], p[1] - y0, p[2]], n, mul(lerp3([1, 1, 1], tint, hold), dk), ch * (1 - f * 0.7), mix(A[m], 0.82, 1 - t) * mix(1, 0.8, f), hold);
     }
     for (let k = 0; k < K; k++) for (let m = 0; m < M; m++) { const i = base + k * W + m, q = i + W; b.tri(i, q, i + 1); b.tri(i + 1, q, q + 1); }
   };

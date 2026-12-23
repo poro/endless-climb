@@ -25,16 +25,16 @@ void main(){
   vec3 col = mix(cA,cB,smoothstep(.36,.66,m.a*.6+m2.a*.4)); col = mix(col,cC,smoothstep(.56,.80,m.r*.55+m2.r*.45+(a.x-.5)*.3)*.75);
   float bed = sin(vW.y*(uKind>1.5?5.2:7.5)+m2.a*7.+vW.x*.35)*.5+.5; col *= 1.-uStrata*.42*smoothstep(.55,.95,bed)*(.5+b.x)*(.4+.9*m.r);
   float sk = texture(uNoise,vec2(vW.x*.23+m.a*.12,vW.y*.011+.4)).a*.65+texture(uNoise,vec2(vW.x*.71,vW.y*.028)).r*.35;
-  float st = smoothstep(.50,.68,sk)*uStreaks*(1.-hold); col = mix(col,uStreak,st*.72);
-  float pale = smoothstep(.44,.30,sk)*(1.-hold); col = mix(col,col*1.28+.02,pale*.7);
+  float st = smoothstep(.50,.68,sk)*uStreaks*(1.-hold*.6); col = mix(col,uStreak,st*.72);
+  float pale = smoothstep(.44,.30,sk); col = mix(col,col*1.28+.02,pale*.7);
   col *= .62+.76*mix(b.x,c.x,.5)*(.8+.4*a.x);
   if(uKind<.5||uKind>2.5){ float g = texture(uNoise,vW.xy*2.9+vW.z*2.).b, g2 = texture(uNoise,vW.xy*1.7).a; col *= mix(1.,.74+.52*g,nr); col += .07*smoothstep(.68,.85,g2)*nr; }
   float crack = clamp(a.y*(1.-hold)+b.y*.75*(1.-hold*.8)+c.y*.35*nr*(1.-hold*.7),0.,1.); col *= 1.-crack*.72;
   if(uKind>.5&&uKind<1.5) col = mix(col, vec3(.42,.12,.035), smoothstep(.35,.9,crack)*.30);
   if(uKind>1.5&&uKind<2.5){ float ms = smoothstep(.52,.72,m2.a+N0.y*.55)*smoothstep(-.1,.4,N.y+.15); col = mix(col, vec3(.13,.17,.04)*(.6+c.x), ms*.75*(1.-hold)); }
-  col *= vC.rgb*mix(1.,.42+.68*smoothstep(-.75,.45,N0.y),hold);                 // type tint, baked contact shadow, dark undersides
-  float cn = texture(uNoise,vW.xy*.83+vW.z*.6).a, cf = texture(uNoise,vW.xy*3.1+vW.zy*1.7).r, ch = vC.a; ch *= smoothstep(.40,.74,cn*.45+cf*.30+c.x*.25+ch*.16);
-  col = mix(col, vec3(.80,.785,.75)*(.72+.5*c.x), clamp(ch,0.,1.)*.74);         // chalk: rubbed on, worn off, never a coat of paint
+  col *= vC.rgb*mix(1.,.50+.66*smoothstep(-.80,.35,N0.y),hold);                 // type tint, baked contact shadow, dark undersides
+  float cn = texture(uNoise,vW.xy*.83+vW.z*.6).a, cf = texture(uNoise,vW.xy*3.1+vW.zy*1.7).r, ch = vC.a; ch *= smoothstep(.33,.64,cn*.45+cf*.30+c.x*.25+ch*.16);
+  col = mix(col, vec3(.80,.785,.75)*(.72+.5*c.x), clamp(ch,0.,1.)*.80);         // chalk: rubbed on, worn off, never a coat of paint
   float wet = 0.; if(uWet>-900.){ float hy = vW.y-uWet; wet = smoothstep(2.6+m2.a*1.6,.2,hy); col = mix(col, vec3(.10,.085,.05), wet*.72); col = mix(col, vec3(.85,.84,.78), smoothstep(.5,.0,abs(hy-3.3-m2.a*1.4))*.22); }
   float ao = vE.x*(.55+.55*mix(a.x,b.x,.6))*(1.-crack*.5);
   float sh = shadowAt(vPos+N0*.05,.0016), nl = max(dot(N,uSun),0.)*smoothstep(-.12,.12,dot(N0,uSun));
@@ -60,7 +60,7 @@ void main(){
   } else if(dot(N,V)<-.3) N = -N;
   float mt = vE.z, skin = step(.5,mt)*step(mt,1.5);                            // 1 skin, 2 cloth, 3 hair
   if(mt>.5&&!leaf){
-    vec2 q = mt<1.5 ? vE.xy*vec2(1.,.6) : mt<2.5 ? vec2(vE.x+vE.y*.5,vE.y*.7) : vec2(vE.x*5.+vE.y*.6,vE.y*.35); float n = mt<1.5 ? texture(uNoise,q).a : mt<2.5 ? texture(uNoise,q).a*.8+texture(uNoise,q*vec2(3.,2.)).a*.2 : texture(uNoise,q).a, hh = n*(mt<1.5 ? .006 : mt<2.5 ? .050 : .020);
+    vec2 q = mt<1.5 ? vE.xy*vec2(1.,.6) : mt<2.5 ? vec2(vE.x+vE.y*.5,vE.y*.7) : vec2(vE.x*5.+vE.y*.6,vE.y*.35); float n = mt<1.5 ? texture(uNoise,q).a : mt<2.5 ? texture(uNoise,q).a*.8+texture(uNoise,q*vec2(3.,2.)).a*.2 : texture(uNoise,q).a, hh = n*(mt<1.5 ? .006 : mt<2.5 ? .030 : .012);
     vec3 px = dFdx(vPos), py = dFdy(vPos), r1 = cross(py,N), r2 = cross(N,px); float dt = dot(px,r1); vec3 gr = sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 bn = abs(dt)*N-gr; if(dot(bn,bn)>1e-20) N = normalize(mix(N,normalize(bn),.85));
     c *= mt<1.5 ? .90+.20*n : mt<2.5 ? .70+.60*n : .35+1.35*n;
   }
@@ -68,7 +68,7 @@ void main(){
   float rim = pow(1.-max(dot(N,V),0.),3.);
   vec3 col = c*(uSunCol*d*sh+uAmb*(.62+.38*N.y)*ao+uBounce*max(.5-N.y*.6,0.)*ao+uSunCol*.05);
   col += skin*c*vec3(.55,.10,.03)*uSunCol*.22*smoothstep(-.35,.1,nl)*smoothstep(.55,.1,nl);
-  if(leaf) col += c*uSunCol*pow(max(dot(-V,uSun)*.5+.5,0.),3.)*.8*ao;
+  if(leaf) col += c*uSunCol*pow(max(dot(-V,uSun)*.5+.5,0.),3.)*.45*ao;
   col += (uAmb*.35+uSunCol*.10*sh)*rim*(c*.7+.06);
   vec3 H = normalize(V+uSun); col += uSunCol*pow(max(dot(N,H),0.),mix(10.,200.,gloss))*mix(.012,1.5,gloss*gloss)*sh;
   if(gloss>.5) col = mix(col, skyGrad(reflect(-V,N)), gloss*gloss*(.06+.4*rim));
@@ -155,7 +155,7 @@ in vec2 vQ; in vec4 vJ; in vec3 vPos; out vec4 o;                           // x
 void main(){
   float r = length(vQ); if(r>1.) discard; vec3 lit = uSunCol*.24+uAmb*.62;
   if(vJ.z<.5){ float n = texture(uNoise,vQ*.17+vJ.y*7.).a*.7+texture(uNoise,vQ*.45+vJ.y*3.).r*.3; float a = smoothstep(1.,.05,r+(.5-n)*2.4)*smoothstep(1.,.7,r)*vJ.x; o = vec4(vec3(.96,.95,.92)*lit*a,a); }
-  else { float n = texture(uNoise,vQ*.5+vJ.y*9.).b, a = smoothstep(1.,.35,r+(.5-n)*.5)*vJ.x; o = vec4(vec3(.86,.96,.98)*(lit*1.1)*a,a*.95); }
+  else { float n = texture(uNoise,vQ*.5+vJ.y*9.).b, a = smoothstep(1.,.55,r+(.5-n)*1.1)*vJ.x; vec3 wc = mix(vec3(.30,.72,.74),vec3(.95,1.,1.),smoothstep(.25,.75,n*.7+(1.-r)*.25+vQ.y*.2)); o = vec4(wc*lit*1.25*a,a*.9); }
 }`;
 
 export const BRIGHT_FS = HEAD + `
@@ -175,7 +175,7 @@ void main(){
   vec2 uv = vUv, c = uv-.5; float r2 = dot(c,c), j = h1(gl_FragCoord.xy+fract(uTime)); vec3 col;
   if(uUnder>.01) uv += vec2(sin(uv.y*22.+uTime*5.),cos(uv.x*19.+uTime*4.))*.006*uUnder;
   float sp = (uRush+uSlow*.45)*smoothstep(.05,.42,r2);
-  if(sp>.01){ col = vec3(0.); for(int i=0;i<8;i++) col += texture(uTex,.5+(uv-.5)*(1.-sp*.07*(float(i)+j)/8.)).rgb; col /= 8.; }
+  if(sp>.01){ col = vec3(0.); for(int i=0;i<8;i++) col += texture(uTex,.5+(uv-.5)*(1.-sp*.045*(float(i)+j)/8.)).rgb; col /= 8.; }
   else { float ab = .0016*r2; col = vec3(texture(uTex,uv+c*ab*2.).r,texture(uTex,uv).g,texture(uTex,uv-c*ab*2.).b); }
   col += texture(uBloom,uv).rgb*.075; col *= 1.-r2*(.55+uSlow*.8);
   col = mix(col, vec3(.02,.42,.46)*(.5+uv.y), uUnder*.75);

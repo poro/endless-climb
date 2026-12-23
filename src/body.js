@@ -3,7 +3,7 @@ import { add, sub, mul, mad, dot, cross, norm, len, lerp3, mix, clamp, rotate, f
 import { Builder } from './builder.js';
 
 const THIGH = 0.445, SHIN = 0.435, UP = 0.315, FORE = 0.285, TORSO = 0.50;
-const SKIN = [0.56, 0.31, 0.195];
+const SKIN = [0.50, 0.255, 0.145];
 const KIT = {
   granite: { top: [0.03, 0.30, 0.36], trim: [0.95, 0.42, 0.06], legs: [0.36, 0.27, 0.16], shoe: [0.85, 0.16, 0.03], hair: [0.045, 0.026, 0.016], bag: [0.95, 0.42, 0.06], sleeve: 0.42, long: 1, harness: 1 },
   beach: { top: null, trim: [0.98, 0.95, 0.88], legs: [0.92, 0.13, 0.09], shoe: [0.03, 0.24, 0.55], hair: [0.16, 0.085, 0.03], bag: [0.05, 0.35, 0.62], sleeve: 0, long: 0, harness: 0 },
@@ -18,7 +18,7 @@ export function pose(c) {
   const held = c.hands[c.act?.hand ?? c.top].hold, sd = held?.side || 1, roll = Math.atan2(ha[1][1] - ha[0][1], 0.62 + Math.abs(ha[1][0] - ha[0][0]));
   const m = c.hands.findIndex((h) => h.mv), reach = m >= 0 ? Math.sin(clamp(c.hands[m].mv.t) * Math.PI) * (m ? 1 : -1) : 0, cx = (ha[0][0] + ha[1][0]) / 2;
   // Spine leans towards the hands; a layback leans away from the crack.
-  let spine = norm(add([clamp(cx * 0.42, -0.4, 0.4) - w.leche * sd * 0.26 + reach * 0.10, 1, 0.03 + w.coil * c.charge * 0.24 - w.mantle * 0.30 + w.leche * 0.10], trem));
+  let spine = norm(add([clamp(cx * 0.42, -0.4, 0.4) - w.leche * sd * 0.34 + reach * 0.10, 1, 0.03 + w.coil * c.charge * 0.24 - w.mantle * 0.30 + w.leche * 0.10], trem));
   if (falling) spine = norm([0.25 * Math.sin(t * 3), 1, 0.32]);
   if (hang) spine = norm([0, 1, 0.42]);
   let side = flat([1, roll * 0.42, 0], spine);
@@ -40,7 +40,7 @@ export function pose(c) {
     let bend = add(add(mul(side, s * (0.9 + 0.5 * high)), [0, -0.75, 0]), mul(front, -0.30 - 0.25 * w.mantle));
     bend = lerp3(bend, add(mul(side, s * 1.7), add([0, 0.75, 0], mul(front, -0.65))), g);   // Gaston: elbow high and out
     const a = ik(sh[i], ha[i], UP, FORE, norm(bend)); el.push(a.joint); hd.push(a.end);
-    let kb = add([s * 1.15, 0.45, 0.62], mul(side, s * 0.2)); if (falling || hang || w.air > 0.5) kb = [s * 0.5, 0.4, -0.9]; if (w.leche > 0.4) kb = [s * 0.55 - sd * 0.3, 0.55, 0.95]; if (i === heel) kb = [s * 1.2, 0.15, 0.7];
+    let kb = add([s * 1.55, 0.55, 0.34], mul(side, s * 0.2)); if (falling || hang || w.air > 0.5) kb = [s * 0.5, 0.4, -0.9]; if (w.leche > 0.4) kb = [s * 0.55 - sd * 0.3, 0.55, 0.95]; if (i === heel) kb = [s * 1.2, 0.15, 0.7];
     const l = ik(hip[i], ank[i], THIGH, SHIN, norm(kb)); kn.push(l.joint); an.push(l.end);
   }
   const look = norm(add(mul(front, 1), c.target && c.state !== 'fall' ? mul(norm(sub(c.target.p, o)), 0.55) : [0, falling ? -0.9 : 0.35, 0])), headUp = flat(add(spine, mul(front, look[1] > 0 ? -0.35 : 0.2)), look);
@@ -84,7 +84,7 @@ function dress(b, j, k, c) {
   // Torso: hips, narrow waist, lats, shoulders. Bare skin on Mallorca, with shoulder blades and spine groove.
   const T = k.top || skin, f = k.top ? 1.05 : 1, shade = (t, a) => { if (k.top) return t > 0.93 ? k.trim : k.top; const back = -Math.sin(a), groove = Math.exp(-Math.pow(Math.cos(a) * 7, 2)) * clamp(back) * (t > 0.15 && t < 0.85 ? 1 : 0); return mul(skin, 1 - groove * 0.34 - 0.10 * clamp(back) * Math.exp(-Math.pow((t - 0.66) * 9, 2)) * (Math.abs(Math.cos(a)) > 0.3 ? 1 : 0)); };
   b.tube([B(0, 0, -0.02), B(0.0, 0, 0.08), B(0.004, 0, 0.20), B(0.004, 0, 0.32), B(0, 0, 0.42), B(0.0, 0, 0.475), B(0.012, 0, 0.53)], [0.146, 0.132, 0.142, 0.176, 0.182, 0.138, 0.064].map((x) => x * f), shade, { side, flat: 0.64, sub: 6, seg: 22, gloss: k.top ? 0.08 : 0.16 });
-  for (const s of [-1, 1]) b.ball(B(-0.055, s * 0.085, 0.36), 0.075, T, k.top ? 0.08 : 0.16, [1, 1.15, 0.8], 12);   // shoulder blades
+  for (const s of [-1, 1]) b.ball(B(-0.050, s * 0.080, 0.36), 0.070, T, k.top ? 0.08 : 0.16, [1, 1.25, 0.62], 14);   // shoulder blades
   // Hips and seat.
   const hs = j.hipSide, HB = (x, y, z) => add(mad(mul(hs, x), spine, y), [0, 0, z]);
   b.tube([HB(0, -0.10, 0.01), HB(0, -0.03, 0.012), HB(0, 0.055, 0.004)], [0.118, 0.158, 0.142], k.legs, { side: hs, flat: 0.72, sub: 4, seg: 18, gloss: 0.08 });

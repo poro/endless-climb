@@ -50,10 +50,10 @@ export function boat(sail = true) {
 }
 /** Es Pontas: a free-standing arch, noisy enough to read as eroded limestone. Rock vertex format. */
 export function arch() {
-  const b = new Builder(16000, 90000), N = 90, M = 40, P = (t) => { const a = Math.PI * (1.03 - 1.06 * t); return [Math.cos(a) * 15.5 * (1 + 0.10 * Math.sin(a * 3)), Math.max(-4, 17.0 * Math.pow(Math.max(Math.sin(a), 0), 0.62) - (Math.sin(a) < 0.05 ? 4 : 0)) - 1.5, 0]; };
+  const b = new Builder(16000, 90000), N = 90, M = 40, P = (t) => { const a = Math.PI * (1.03 - 1.06 * t); const x = Math.cos(a) * 15.5 * (1 + 0.10 * Math.sin(a * 3)); return [x * 0.5, Math.max(-4, 17.0 * Math.pow(Math.max(Math.sin(a), 0), 0.62) - (Math.sin(a) < 0.05 ? 4 : 0)) - 1.5, x * -0.87]; };
   const V = [];
   for (let i = 0; i <= N; i++) {
-    const t = i / N, c = P(t), d = norm(add(P(Math.min(t + 0.01, 1)), mul(P(Math.max(t - 0.01, 0)), -1))), X = [0, 0, 1], Y = norm(cross(d, X)), r = 4.6 + 3.2 * Math.pow(Math.abs(t - 0.5) * 2, 2) + 0.8 * Math.sin(t * 9);
+    const t = i / N, c = P(t), d = norm(add(P(Math.min(t + 0.01, 1)), mul(P(Math.max(t - 0.01, 0)), -1))), X = [0.87, 0, 0.5], Y = norm(cross(d, X)), r = 4.6 + 3.2 * Math.pow(Math.abs(t - 0.5) * 2, 2) + 0.8 * Math.sin(t * 9);
     for (let j = 0; j <= M; j++) { const a = (j % M) / M * TAU, k = r * (1 + 0.34 * noise2(Math.cos(a) * 1.4 + t * 5, Math.sin(a) * 1.4 + t * 3, 31) + 0.22 * noise2(Math.cos(a) * 3.5 + t * 17, Math.sin(a) * 3.5, 32) + 0.05 * Math.sin((c[1] + Math.sin(a) * r) * 2.1)); V.push(add(c, add(mul(X, Math.cos(a) * k * 0.85), mul(Y, Math.sin(a) * k * (Math.sin(a) * Y[1] > 0 ? 0.85 : 0.72))))); }
   }
   const W = M + 1, at = (i, j) => V[Math.min(Math.max(i, 0), N) * W + ((j + M) % M)];

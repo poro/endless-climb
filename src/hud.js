@@ -14,7 +14,7 @@ export class Hud {
     this.e.combo.classList.toggle('hot', c.combo >= 2); this.e.pitchbar.style.transform = `scaleX(${f})`; this.e.combobar.style.transform = `scaleX(${Math.max(0, c.comboT / 9)})`;
     this.e.pumpbar.style.transform = `scaleX(${c.pump})`; this.e.pump.classList.toggle('mid', c.pump > 0.5); this.e.pump.classList.toggle('high', c.pump > 0.78);
     const T = c.state === 'climb' && playing ? c.target : null, tag = this.e.tag;
-    if (T) { const q = cam.project(T.p), dy = c.range(T) === 1; this.e.tag.style.transform = `translate(${Math.min(w - 150, q[0] * w + (w < 700 ? 24 : 34))}px, ${q[1] * h - 13}px)`; t('tag', dy ? 'Dyno' : T.lip ? 'Ledge' : TYPES[T.type].label); tag.style.setProperty('--c', `rgb(${TYPES[T.type].col.map((x) => Math.round(255 * Math.sqrt(x))).join(' ')})`); }
+    if (T) { const q = cam.project(T.p), dy = c.range(T) === 1; this.e.tag.style.transform = `translate(${q[0] * w > w - 175 ? q[0] * w - 34 - tag.offsetWidth : q[0] * w + (w < 700 ? 24 : 34)}px, ${q[1] * h - 13}px)`; t('tag', dy ? 'Dyno' : T.lip ? 'Ledge' : TYPES[T.type].label); tag.style.setProperty('--c', `rgb(${TYPES[T.type].col.map((x) => Math.round(255 * Math.sqrt(x))).join(' ')})`); }
     tag.classList.toggle('on', !!T);
     if (c.state === 'climb') { const held = c.hands.map((k) => k.hold), op = c.options(), on = {
       dyno: op.some((o) => o.h.type === 'dyno' && o.r === 1) || (c.target && c.range(c.target) === 1),

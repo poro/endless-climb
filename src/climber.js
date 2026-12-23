@@ -115,7 +115,7 @@ export class Climber {
   regrip() { const both = this.hands[0].hold === this.hands[1].hold; for (let k = 0; k < 2; k++) this.hands[k].goal = this.grip(this.hands[k].hold, k, both); }
   finish() { for (const h of this.hands) if (h.mv) { h.mv = null; h.p = h.goal; } }
 
-  do_coil() { this.pickDyno(); if (!this.target) { this.emit('hint', { text: 'Nothing to jump to from here' }); return false; } this.coiling = true; this.auto = false; return true; }
+  do_coil() { this.pickDyno(); if (!this.target) { this.emit('hint', { text: 'Nothing to jump to from here' }); return false; } this.coiling = true; this.auto = false; this.heelT = 0; this.act = null; return true; }
   pickDyno() {
     if (this.target && this.range(this.target) && this.target.y > this.hands[this.top].hold.y + 0.35) return;
     let best = null, q = -1e9;
@@ -153,7 +153,7 @@ export class Climber {
   }
   heelHold() {
     let best = null, q = 1e9;
-    for (const h of this.wall.near(this.pel[1] - 0.55, this.pel[1] + 0.95)) {
+    for (const h of this.wall.near(this.pel[1] - 0.55, this.pel[1] + 0.52)) {
       if (h.type === 'crack' || h.type === 'undercling') continue;
       const dx = Math.abs(h.x - this.pel[0]), k = Math.abs(dx - 0.45) + Math.abs(h.y - this.pel[1] - 0.15);
       if (dx < 1.0 && dx > 0.08 && k < q) { q = k; best = h; }
@@ -209,10 +209,10 @@ export class Climber {
   ideal() {
     const [a, b] = this.hands, pa = a.mv ? lerp3(a.p, a.goal, 0.6) : a.p, pb = b.mv ? lerp3(b.p, b.goal, 0.6) : b.p, w = this.w;
     const hi = Math.max(pa[1], pb[1]), lo = Math.min(pa[1], pb[1]), cx = (pa[0] + pb[0]) / 2;
-    let x = cx + this.lean[0] * 0.16, y = mix(lo, hi, 0.5) - 0.74 - 0.20 * clamp(1 - (hi - lo) / 0.35) + this.lean[1] * 0.06, out = 0.335;
+    let x = cx + this.lean[0] * 0.16, y = mix(lo, hi, 0.5) - 0.70 - 0.22 * clamp(1 - (hi - lo) / 0.35) + this.lean[1] * 0.06, out = 0.335;
     y = Math.max(y, hi - 1.14); y += this.stance * 0.08;
     const lh = this.act?.hand ?? this.top, held = this.hands[lh].hold;
-    x += w.leche * -(held.side || 1) * 0.40; y += w.leche * 0.02; out += w.leche * 0.13;
+    x += w.leche * -(held.side || 1) * 0.50; y += w.leche * 0.02; out += w.leche * 0.13;
     x += w.gaston * (held.side || 1) * -0.10; out -= w.gaston * 0.04;
     if (this.heelT > 0) { x += w.heel * (this.heelI ? 0.12 : -0.12); y += w.heel * 0.10; }
     y += w.mantle * 0.78; out += w.mantle * -0.02;
@@ -224,7 +224,7 @@ export class Climber {
   }
   footSpot(i, up = 0) {
     const s = i ? 1 : -1, w = this.w, p = this.pel, held = this.hands[this.act?.hand ?? this.top].hold, side = held.side || 1;
-    let x = p[0] + s * 0.23, y = p[1] - 0.68 + s * 0.06 * Math.sin(this.time * 0.7 + this.pel[1] * 2) + up;
+    const stag = Math.sin(this.pel[1] * 3.1) * 0.15; let x = p[0] + s * 0.31, y = p[1] - 0.60 + s * stag + up;
     if (w.leche > 0.3) { x = mix(x, held.x + side * 0.05 + s * 0.10, w.leche); y = mix(y, p[1] - 0.40 + s * 0.11, w.leche); }
     if (w.gaston > 0.3) x += s * 0.08 * w.gaston;
     if (this.mantled && w.mantle > 0.4) { x = p[0] + s * 0.20; y = this.mantled.y + (i ? 0.02 : -0.52); }
@@ -241,7 +241,7 @@ export class Climber {
     let moving = false;
     for (const f of this.feet) if (f.mv) { moving = true; const m = f.mv; m.t += dt / m.dur; const k = ss(0, 1, m.t); f.p = add(lerp3(m.from, m.to, k), [0, 0.05 * Math.sin(k * Math.PI), 0.09 * Math.sin(k * Math.PI)]); if (m.t >= 1) { f.p = m.to; f.mv = null; this.emit('step', { p: f.p, quiet: true }); } }
     if (moving) return;
-    let worst = -1, q = 0.30;
+    let worst = -1, q = 0.27;
     for (let i = 0; i < 2; i++) {
       if (this.heelT > 0 && i === this.heelI) continue;
       const f = this.feet[i], g = this.footSpot(i), hip = add(this.pel, [i ? 0.1 : -0.1, 0, 0]), L = len(sub(f.p, hip)), d = Math.hypot(f.p[0] - g[0], f.p[1] - g[1]) + (L > 0.90 ? 1 : 0) + (L < 0.40 ? 0.5 : 0);
@@ -331,9 +331,9 @@ export class Climber {
     const p = [base[0], f.p0[1] + f.vy * t - G * t * t / 2, Math.max(base[2] + f.out * Math.sin(k * Math.PI), this.z(base[0], f.p0[1] + f.vy * t - G * t * t / 2) + 0.28)];
     this.vel = mul(sub(p, this.pel), 1 / Math.max(dt, 1e-4)); this.pel = p;
     for (let i = 0; i < 2; i++) {
-      const s = i ? 1 : -1, g = this.grip(f.hold, i, true), up = add(p, [s * 0.20, 1.02, -0.05]);
-      const q = lerp3(up, g, ss(0.62, 1, u)); this.hands[i].p = lerp3(this.hands[i].p, u < 0.14 ? this.hands[i].p : q, u > 0.98 ? 1 : ease(16, dt));
-      const F = add(p, [s * 0.17 + (i ? 0.05 : 0), -0.74 + (i ? 0.22 : 0) * Math.sin(k * Math.PI), 0.10 + 0.24 * Math.sin(k * Math.PI)]); this.feet[i].mv = null; this.feet[i].hold = null; this.feet[i].p = lerp3(this.feet[i].p, F, ease(u < 0.12 ? 3 : 12, dt));
+      const s = i ? 1 : -1, g = this.grip(f.hold, i, true), up = add(p, [s * 0.17 + (f.hold.x - p[0]) * 0.25, 1.10, -0.10]);
+      const q = lerp3(up, g, ss(0.62, 1, u)); this.hands[i].p = lerp3(this.hands[i].p, u < 0.14 ? this.hands[i].p : q, u > 0.98 ? 1 : ease(30, dt));
+      const F = add(p, [s * 0.17 + (i ? 0.05 : 0), -0.76 + (i ? 0.40 : 0.06) * Math.sin(k * Math.PI), 0.10 + 0.24 * Math.sin(k * Math.PI)]); this.feet[i].mv = null; this.feet[i].hold = null; this.feet[i].p = lerp3(this.feet[i].p, F, ease(u < 0.12 ? 3 : 12, dt));
     }
     if (u >= 1) {
       this.state = 'climb'; this.t = 0; const h = f.hold;
@@ -349,7 +349,7 @@ export class Climber {
   fall(why = 'Fall') {
     if (this.state !== 'climb') return;
     this.finish(); this.cancelCoil(); this.act = null; this.queue = null; this.heelT = 0; this.mantled = null;
-    this.state = 'fall'; this.t = 0; this.vel = [rand(-0.3, 0.3), 0.4, 2.2]; this.counts.fall++; this.combo = 1; this.comboT = 0; this.caught = false; this.from = this.pel[1];
+    this.state = 'fall'; this.t = 0; this.vel = [rand(-0.3, 0.3), 0.4, this.route.fall === 'sea' ? 3.4 : this.route.fall === 'pads' ? 1.7 : 2.2]; this.counts.fall++; this.combo = 1; this.comboT = 0; this.caught = false; this.from = this.pel[1];
     this.anchor = this.route.fall === 'rope' ? this.draws.at(-1) : null;
     if (this.anchor) this.ropeL = len(sub(this.pel, this.anchor.p)) + 0.7;
     this.emit('fall', { why, how: this.route.fall });

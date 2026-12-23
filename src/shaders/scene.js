@@ -23,7 +23,7 @@ void main(){
   // Colour: broad patches, iron, bedding, water streaks, then grain.
   vec4 m = texture(uNoise,vW.xy*.021+.13), m2 = texture(uNoise,vW.xy*.11+vW.z*.07);
   vec3 col = mix(cA,cB,smoothstep(.36,.66,m.a*.6+m2.a*.4)); col = mix(col,cC,smoothstep(.56,.80,m.r*.55+m2.r*.45+(a.x-.5)*.3)*.75);
-  float bed = sin(vW.y*(uKind>1.5?5.2:7.5)+m2.a*7.+vW.x*.35)*.5+.5; col *= 1.-uStrata*.42*smoothstep(.55,.95,bed)*(.5+b.x);
+  float bed = sin(vW.y*(uKind>1.5?5.2:7.5)+m2.a*7.+vW.x*.35)*.5+.5; col *= 1.-uStrata*.42*smoothstep(.55,.95,bed)*(.5+b.x)*(.4+.9*m.r);
   float sk = texture(uNoise,vec2(vW.x*.23+m.a*.12,vW.y*.011+.4)).a*.65+texture(uNoise,vec2(vW.x*.71,vW.y*.028)).r*.35;
   float st = smoothstep(.50,.68,sk)*uStreaks*(1.-hold); col = mix(col,uStreak,st*.72);
   float pale = smoothstep(.44,.30,sk)*(1.-hold); col = mix(col,col*1.28+.02,pale*.7);
@@ -89,18 +89,22 @@ void main(){
   float shelf = smoothstep(70.,3.,d+22.*(texture(uNoise,P*.013).a-.5)*2.), deep = 1.-shelf;
   vec2 rf = P+N.xz*2.2; float rk = smoothstep(.50,.66,texture(uNoise,rf*.035).a*.7+texture(uNoise,rf*.13).r*.3), ca = 0.;
   { vec2 q = rf*.16; float c1 = texture(uNoise,q+vec2(t*.013,t*.009)).g, c2 = texture(uNoise,q*1.13+vec2(-t*.011,t*.012)+.3).g; ca = pow(min(c1,c2),5.)*3.; }
-  vec3 sand = mix(vec3(.10,.62,.60),vec3(.015,.24,.30),rk*.85)*(1.+ca*.9), blue = mix(vec3(.008,.115,.235),vec3(.02,.24,.36),texture(uNoise,P*.004).a);
-  vec3 body = mix(blue, sand, pow(shelf,1.35)); body *= (uSunCol*.33*max(uSun.y,.2)+uAmb*.35)*1.25;
+  vec3 sand = mix(vec3(.075,.52,.50),vec3(.012,.17,.23),rk*.85)*(1.+ca*.9), blue = mix(vec3(.008,.115,.235),vec3(.02,.24,.36),texture(uNoise,P*.004).a);
+  vec3 body = mix(blue, sand, pow(shelf,1.35)); body *= (uSunCol*.33*max(uSun.y,.2)+uAmb*.35)*1.12;
   body += vec3(.02,.20,.18)*max(h-1.18,0.)*(.6+shelf)*uSunCol*.35;
   float F = .02+.98*pow(1.-max(dot(N,V),0.),5.); vec3 R = reflect(-V,N); R.y = abs(R.y)+.02; R = normalize(R);
-  float sh = dist<60. ? shadowAt(vPos+vec3(0,.05,0),.002) : 1.;
-  vec3 col = mix(body*(.45+.55*sh), skyGrad(R), clamp(F,0.,.85));
+  float sh = dist<60. ? shadowAt(vPos+vec3(0,.05,0),.002) : 1.; vec3 sky = skyGrad(R); float arf = 0.;
+  for(int i=0;i<2;i++){                                                       // the arch stands in the water: mirror its two legs, lace them with foam
+    vec2 ct = vec2(-92.,-46.)+(float(i)*2.-1.)*19.5*vec2(.5,-.87), v = ct-P, rd = normalize(R.xz); float al = dot(v,rd), pr = abs(v.x*rd.y-v.y*rd.x), hy = al*R.y/max(length(R.xz),.05);
+    sky = mix(sky, vec3(.42,.25,.09)*(uSunCol*.20+uAmb*.4), smoothstep(10.,7.,pr)*step(0.,al)*smoothstep(24.,15.,hy)*.85);
+    arf = max(arf, smoothstep(14.5,9.5,length(v))); body *= 1.-.45*smoothstep(22.,9.,length(v)); }
+  vec3 col = mix(body*(.45+.55*sh), sky, clamp(F,0.,.85));
   vec3 H = normalize(V+uSun); float sp = pow(max(dot(N,H),0.),420.)*2.6+pow(max(dot(N,H),0.),60.)*.10; float tw = texture(uNoise,P*1.9+t*.13).r; col += uSunCol*sp*(.35+2.4*smoothstep(.55,.75,tw))*sh;
   // Foam: a lace that breathes against the rock, a few whitecaps, and the splash.
   float lace = texture(uNoise,P*.17+N.xz*.35+t*.007).g*.6+texture(uNoise,P*.47-t*.011).a*.4, sw = sin(t*.9+P.x*.25)*.5+.5;
-  float fo = smoothstep(2.6+1.6*sw,.2,d)*smoothstep(.42,.72,lace+.22)+smoothstep(7.5+2.*sw,4.,d)*smoothstep(3.,5.,d)*smoothstep(.60,.80,lace)*.55;
-  fo += smoothstep(1.52,1.68,h)*smoothstep(.5,.75,lace)*.5*smoothstep(400.,60.,dist);
-  if(rt>0.&&rt<7.) fo += smoothstep(1.+rt*2.2,.2,rs)*smoothstep(.28+rt*.06,.62+rt*.04,lace+.1)*exp(-rt*.35)*1.6;
+  float fo = smoothstep(1.9+1.3*sw,.1,d)*smoothstep(.40,.66,lace+.06)*.9+smoothstep(7.5+2.*sw,4.,d)*smoothstep(3.,5.,d)*smoothstep(.60,.80,lace)*.55;
+  fo += arf*smoothstep(.35,.65,lace+.1); fo += smoothstep(1.52,1.68,h)*smoothstep(.5,.75,lace)*.5*smoothstep(400.,60.,dist);
+  if(rt>0.&&rt<7.) fo += smoothstep(.8+rt*2.2,.2,rs)*smoothstep(.36+rt*.06,.66+rt*.04,lace+.06)*exp(-rt*.4)*1.2;
   col = mix(col, vec3(.93,.97,.98)*(uSunCol*.24*(.4+.6*sh)+uAmb*.55), clamp(fo,0.,1.)*.92);
   vec3 hz = mix(skyGrad(normalize(vec3(-V.x,.03,-V.z))),uHor,.4); col = mix(col,hz,1.-exp(-pow(dist/3400.,1.3)));
   o = vec4(col,1.);
@@ -115,7 +119,7 @@ void main(){
   float dap = smoothstep(.44,.60,texture(uNoise,P*.075+vec2(uTime*.0012,0.)).a*.6+texture(uNoise,P*.22).r*.4), sh = shadowAt(vPos+vec3(0,.05,0),.002);
   float rock = smoothstep(2.2,.2,P.y);
   col *= uSunCol*uSun.y*mix(.10,1.,dap)*sh*.9+uAmb*(.75-.35*rock);
-  o = vec4(fogged(col,-V,dist),1.);
+  o = vec4(mix(fogColor(-V)*vec3(.62,.70,.46), col, exp(-pow(dist/70.,1.6))),1.);
 }`;
 
 /** Affordance rings: soft disc and ring for reachable holds, a turning broken ring for dyno targets, a reticle on the target. */
@@ -126,13 +130,14 @@ void main(){ vQ = vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vJ = aJ; gl_Position
 export const MARK_FS = HEAD + `
 uniform float uTime; in vec2 vQ; in vec4 vJ; out vec4 o;
 void main(){
-  float r = length(vQ), aa = fwidth(r)*1.2, kind = floor(vJ.w), al = fract(vJ.w)*1.01, a = atan(vQ.y,vQ.x); float m = 0.;
+  float r = length(vQ), aa = fwidth(r)*1.2, kind = floor(vJ.w), al = fract(vJ.w)*1.01, a = atan(vQ.y,vQ.x); float m = 0., ha = 0.;
   #define RING(R,W) smoothstep(W+aa,W-aa*.2,abs(r-R))
-  if(kind<.5) m = RING(.74,.045)*.9+smoothstep(.74,.2,r)*.10;                 // reachable
+  ha = smoothstep(.17,.02,abs(r-.76))*.34;
+  if(kind<.5) m = RING(.74,.050)+smoothstep(.74,.2,r)*.08;                 // reachable
   else if(kind<1.5) m = RING(.74,.06)*smoothstep(.30,.36,abs(fract(a/6.2832*8.+uTime*.25)-.5)*1.6)+smoothstep(.74,.3,r)*.08;   // dyno
   else if(kind<2.5){ float p = .80+.05*sin(uTime*5.); m = RING(p,.055)*smoothstep(.12,.17,abs(fract(a/1.5708+.5)-.5))+RING(.52,.03)*.7+smoothstep(.55,.0,r)*.14; } // target
-  else { float f = fract((a+1.5708)/-6.2832), k = al; m = RING(.82,.085)*step(f,k)+RING(.82,.085)*.18; al = 1.; }                    // dyno charge
-  vec3 c = vJ.rgb; o = vec4(c*m*al, m*al*.85);
+  else { float f = fract((a+1.5708)/-6.2832), k = al; m = RING(.82,.085)*step(f,k)+RING(.82,.085)*.18; al = 1.; ha = 0.; }                    // dyno charge
+  vec3 c = vJ.rgb; o = vec4(c*m*al, clamp(m*.9+ha*(1.-m),0.,1.)*al);
 }`;
 
 export const PUFF_VS = HEAD + `

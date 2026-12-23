@@ -128,6 +128,6 @@ if (renderer) {
 window.__EC = {
   get state() { return mode === 'play' ? climber.state : mode; }, get ready() { return body.classList.contains('ready'); }, get route() { return id; }, get height() { return climber.height; }, get pump() { return climber.pump; }, set pump(v) { climber.pump = v; }, get score() { return Math.round(climber.score); }, get combo() { return climber.combo; },
   get pos() { return [...climber.pel]; }, get moves() { return { ...climber.counts }; }, get hands() { return climber.hands.map((h) => h.hold.id + ':' + h.hold.type); }, get target() { return climber.target && climber.target.id; }, get charge() { return climber.charge; }, get busy() { return climber.busy; }, get floorY() { return floorY; }, get weights() { return { ...climber.w }; }, get chalking() { return climber.act?.kind === 'chalk'; },
-  get holds() { return climber.options().map(({ h, r }) => { const q = input.screen(h.p); return { id: h.id, type: h.type, x: h.x, y: h.y, reach: r === 2, dyno: r === 1, sx: q[0], sy: q[1] }; }); }, get gpu() { return renderer?.gpu; },
-  setRoute, start, act, fall: () => climber.fall('Test'), climber: () => climber, get demo() { return demo; }, setDemo: (v) => { demo = v; },
+  get holds() { return climber.options().map(({ h, r }) => { const q = input.screen(h.p); return { id: h.id, type: h.type, x: h.x, y: h.y, reach: r === 2, dyno: r === 1, sx: q[0], sy: q[1] }; }); }, get gpu() { return renderer?.gpu; }, screenOf: (p) => input.screen(p),
+  setRoute, start, act, freeze: (v) => { paused = v; }, fall: () => climber.fall('Test'), climber: () => climber, get demo() { return demo; }, setDemo: (v) => { demo = v; },
 };

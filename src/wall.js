@@ -5,14 +5,14 @@ import { Builder } from './builder.js';
 
 /** Pump per second, colour of its ring, label and what it is good for. */
 export const TYPES = {
-  jug:        { pump: -0.055, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.80, 1.02, 0.72] },
-  crimp:      { pump: 0.046, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.18, 1.0, 0.56] },
-  sloper:     { pump: 0.058, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [0.86, 0.74, 1.08] },
-  pinch:      { pump: 0.036, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.18, 0.72, 0.80] },
-  sidepull:   { pump: 0.040, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.60, 0.86, 1.18] },
-  crack:      { pump: 0.020, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.68, 0.98, 0.92] },
-  undercling: { pump: 0.040, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.14, 1.08, 0.96] },
-  dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.34, 0.70, 0.42] },
+  jug:        { pump: -0.055, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.62, 1.00, 0.55] },
+  crimp:      { pump: 0.046, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.35, 1.05, 0.40] },
+  sloper:     { pump: 0.058, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [0.80, 0.62, 1.30] },
+  pinch:      { pump: 0.036, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.25, 0.58, 0.85] },
+  sidepull:   { pump: 0.040, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.42, 0.78, 1.45] },
+  crack:      { pump: 0.020, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.50, 1.02, 1.05] },
+  undercling: { pump: 0.040, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.25, 1.20, 1.15] },
+  dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.60, 0.58, 0.25] },
 };
 export const REACH_X = 1.10, REACH_Y = 1.16, DYNO = 2.75, CHUNK = 8;
 
@@ -74,7 +74,7 @@ export class Wall {
 
   /** Detailed rock for y in [c, c + 1) * CHUNK. Positions are relative to the chunk base. */
   chunk(c, step = 0.2) {
-    const r = this.route, y0 = c * CHUNK, xs = []; for (let x = -9; x < 13.01; x += x < -4.5 || x > 6 ? step * 1.6 : step) xs.push(x);
+    const r = this.route, y0 = c * CHUNK, xs = []; for (let x = -9; x < 13.01; x += x < -6.5 || x > 6 ? step * 1.6 : step) xs.push(x);
     const rows = Math.round(CHUNK / step) + 1, b = this.sheet(xs, rows, step, y0, 0);
     for (const h of this.holds) if (h.y >= y0 && h.y < y0 + CHUNK) holdMesh(b, h, [0, -y0, 0]);
     for (const line of this.cracks) if (line[0].y >= y0 && line[0].y < y0 + CHUNK) crackMesh(b, line, r, -y0);
@@ -132,7 +132,7 @@ function holdMesh(b, h, off) {
       lump(0.165, 0.10, 0.135, { e: 0.6, e2: 0.5, topFlat: 0.5, scoop: 0.25, chalk: up });
       lump(0.12, 0.016, 0.115, { e: 0.6, e2: 0.4, cy: 0.056, tint: [0.10, 0.09, 0.08], rough: 0, chalk: () => 0.25, ao: 0.5 }); break;
     case 'crimp': lump(0.15, 0.030, 0.062, { e: 0.4, e2: 0.35, rough: 0.16, chalk: (x, y, v) => 0.95 - v * 0.5 }); lump(0.08, 0.02, 0.035, { e: 0.4, e2: 0.4, cx: -0.10, cy: -0.05, chalk: () => 0.2 }); break;
-    case 'sloper': lump(0.215, 0.165, 0.125, { e: 1, e2: 1, rough: 0.05, sink: 0.02, chalk: (x, y, v) => (1 - v) * 0.9 * clamp(y + 0.8) }); break;
+    case 'sloper': lump(0.25, 0.185, 0.115, { e: 0.92, e2: 0.7, rough: 0.12, sink: 0.05, chalk: (x, y, v) => (1 - v) * 0.62 * clamp(y + 0.7) }); break;
     case 'pinch': lump(0.050, 0.165, 0.130, { e: 0.55, e2: 0.45, rough: 0.12, chalk: (x, y, v) => Math.abs(x) * 0.9 }); break;
     case 'sidepull': { const k = h.side; lump(0.062, 0.205, 0.120, { e: 0.7, e2: 0.5, bend: -k * 0.32, rough: 0.12, chalk: (x) => clamp(-x * k * 1.2 + 0.1) }); lump(0.02, 0.15, 0.05, { e: 0.6, e2: 0.4, cx: -k * 0.075, tint: [0.09, 0.08, 0.075], rough: 0, chalk: () => 0.35, ao: 0.4 }); break; }
     case 'crack': for (const k of [-1, 1]) lump(0.045, 0.20, k === h.side ? 0.100 : 0.055, { e: 0.6, e2: 0.5, cx: k * 0.075, rough: 0.2, chalk: (x) => clamp(-x * k * 1.3) }); break;

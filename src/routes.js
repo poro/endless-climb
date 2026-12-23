@@ -9,23 +9,23 @@ export const ROUTES = {
     sectors: ['Freeblast', 'Heart Ledges', 'Hollow Flake', 'The Monster', 'El Cap Spire', 'Texas Flake', 'Boot Flake', 'Great Roof', 'Changing Corners', 'Headwall'],
     fall: 'rope', kit: 'granite', lean: 0.55, relief: 1.0, corner: 1.7, flute: 0, rock: 0, drop: 0, wind: 0.7, waves: 0,
     sun: norm([-0.66, 0.56, 0.50]), sunCol: [3.5, 2.75, 1.85], amb: [0.46, 0.60, 0.88], bounce: [0.30, 0.24, 0.15], zen: [0.10, 0.27, 0.66], hor: [0.60, 0.74, 0.90], glow: [1.0, 0.72, 0.40],
-    cA: [0.60, 0.51, 0.39], cB: [0.43, 0.39, 0.345], cC: [0.70, 0.50, 0.26], streak: [0.13, 0.12, 0.115], strata: 0, streaks: 0.75, bump: 1.0, fog: 900, exposure: 0.80, cloud: 0.35,
+    cA: [0.56, 0.43, 0.275], cB: [0.40, 0.335, 0.26], cC: [0.66, 0.40, 0.16], streak: [0.13, 0.12, 0.115], strata: 0, streaks: 0.75, bump: 1.0, fog: 900, exposure: 0.66, cloud: 0.35,
     bag: ['ladder', 'crack', 'dyno', 'ladder', 'gaston', 'crack', 'heel'],
   },
   mallorca: {
     id: 'mallorca', index: 1, name: 'Es Pontas', place: 'Mallorca, Balearic Islands', tag: 'Deep-water solo above the sea', unit: 'Sector',
     sectors: ['Sea Cave', 'The Arch', 'Honey Wall', 'Tufa Curtain', 'Psicobloc', 'Cova del Diablo', 'Sun Lip', 'The Keystone'],
     fall: 'sea', kit: 'beach', lean: 1.7, relief: 0.9, corner: 1.3, flute: 0.22, rock: 1, drop: 30, base: 5.5, wind: 0.3, waves: 1,
-    sun: norm([-0.72, 0.52, 0.42]), sunCol: [3.7, 2.95, 2.0], amb: [0.44, 0.64, 0.86], bounce: [0.12, 0.42, 0.42], zen: [0.07, 0.26, 0.68], hor: [0.62, 0.80, 0.92], glow: [1.0, 0.80, 0.50],
-    cA: [0.74, 0.50, 0.24], cB: [0.62, 0.52, 0.38], cC: [0.80, 0.36, 0.12], streak: [0.23, 0.19, 0.16], strata: 0.35, streaks: 0.6, bump: 1.15, fog: 1500, exposure: 0.80, cloud: 0.30,
+    sun: norm([-0.72, 0.52, 0.42]), sunCol: [3.7, 2.95, 2.0], amb: [0.50, 0.60, 0.80], bounce: [0.16, 0.24, 0.22], zen: [0.07, 0.26, 0.68], hor: [0.62, 0.80, 0.92], glow: [1.0, 0.80, 0.50],
+    cA: [0.68, 0.39, 0.135], cB: [0.55, 0.40, 0.23], cC: [0.74, 0.27, 0.065], streak: [0.23, 0.19, 0.16], strata: 0.35, streaks: 0.6, bump: 1.15, fog: 1500, exposure: 0.66, cloud: 0.30,
     bag: ['ladder', 'dyno', 'gaston', 'ladder', 'heel', 'crack', 'dyno'],
   },
   fontainebleau: {
     id: 'fontainebleau', index: 2, name: 'Fontainebleau', place: 'Forêt de Fontainebleau, France', tag: 'Sandstone bouldering over pads', unit: 'Problem',
     sectors: ['Bas Cuvier', 'La Marie-Rose', "L'Éléphant", 'Cul de Chien', 'Franchard Isatis', 'Apremont', 'Rocher Canon', 'Le Toit'],
     fall: 'pads', kit: 'forest', lean: 0.95, relief: 1.15, corner: 1.1, flute: 0, rock: 2, drop: 8.5, base: 0.15, wind: 0.25, waves: 0,
-    sun: norm([-0.58, 0.60, 0.55]), sunCol: [3.3, 2.65, 1.75], amb: [0.46, 0.56, 0.60], bounce: [0.22, 0.22, 0.10], zen: [0.20, 0.40, 0.70], hor: [0.80, 0.86, 0.78], glow: [1.1, 0.85, 0.45],
-    cA: [0.60, 0.53, 0.43], cB: [0.45, 0.41, 0.36], cC: [0.55, 0.46, 0.30], streak: [0.17, 0.18, 0.13], strata: 0.30, streaks: 0.45, bump: 0.8, fog: 120, exposure: 0.84, cloud: 0.3,
+    sun: norm([-0.58, 0.60, 0.55]), sunCol: [3.3, 2.65, 1.75], amb: [0.46, 0.56, 0.60], bounce: [0.22, 0.22, 0.10], zen: [0.20, 0.40, 0.70], hor: [0.62, 0.70, 0.54], glow: [1.1, 0.85, 0.45],
+    cA: [0.50, 0.415, 0.30], cB: [0.33, 0.295, 0.245], cC: [0.52, 0.38, 0.19], streak: [0.17, 0.18, 0.13], strata: 0.30, streaks: 0.45, bump: 0.8, fog: 120, exposure: 0.72, cloud: 0.3,
     bag: ['heel', 'ladder', 'gaston', 'dyno', 'ladder', 'heel', 'crack'],
   },
   patagonia: {
@@ -33,7 +33,7 @@ export const ROUTES = {
     sectors: ['Brecha de los Italianos', 'La Silla', 'Franco-Argentina', 'Afanassieff', 'Goretta Pillar', 'Casarotto', 'Supercanaleta', 'Summit Ridge'],
     fall: 'rope', kit: 'alpine', lean: 0.65, relief: 1.35, corner: 2.0, flute: 0, rock: 3, drop: 0, wind: 1, waves: 0,
     sun: norm([-0.74, 0.44, 0.48]), sunCol: [3.9, 2.70, 1.60], amb: [0.42, 0.57, 0.90], bounce: [0.30, 0.34, 0.42], zen: [0.07, 0.20, 0.54], hor: [0.62, 0.73, 0.88], glow: [1.2, 0.74, 0.40],
-    cA: [0.52, 0.42, 0.34], cB: [0.33, 0.32, 0.33], cC: [0.66, 0.40, 0.20], streak: [0.10, 0.10, 0.115], strata: 0, streaks: 0.55, bump: 1.35, fog: 800, exposure: 0.82, cloud: 1,
+    cA: [0.47, 0.335, 0.235], cB: [0.29, 0.265, 0.26], cC: [0.60, 0.31, 0.12], streak: [0.10, 0.10, 0.115], strata: 0, streaks: 0.55, bump: 1.35, fog: 800, exposure: 0.68, cloud: 1,
     bag: ['crack', 'dyno', 'ladder', 'crack', 'gaston', 'dyno', 'heel'],
   },
 };
@@ -46,7 +46,7 @@ export const areteX = (y) => -3.0 + pathX(y) * 0.35 + 0.9 * noise1(y * 0.08, 5) 
 
 /** How far the rock stands out at (x, y). */
 export function wallZ(r, x, y) {
-  const u = y / SEC, s = Math.floor(u), f = u - s, A = r.lean * (0.75 + 0.5 * hash(s, 3));
+  const u = y / SEC, s = Math.floor(u), f = u - s, A = s < 0 ? r.lean * 0.3 : r.lean * (0.75 + 0.5 * hash(s, 3));
   let z = A * (f < 0.955 ? Math.pow(f / 0.955, 1.35) : 1 - ss(0.955, 1, f));  // leans out, then a lip
   const far = ss(0.5, 2.4, Math.abs(x - pathX(y)));                         // calm near the line, wild elsewhere
   const rr = r.relief;
@@ -58,7 +58,7 @@ export function wallZ(r, x, y) {
   const cr = 4.3 + 1.5 * noise1(y * 0.05, 9) + 0.25 * noise1(y * 0.6, 8);     // open-book corner on the right
   z += r.corner * ss(cr, cr + 0.5, x) * (0.75 + 0.5 * noise1(y * 0.09, 14));
   const d = areteX(y) - x;
-  if (d > 0) z -= d * d * 1.25 + d * 0.35;
+  if (d > 0) { const q = Math.min(d, 1.8); z -= (q * q * 1.25 + q * 0.35) * (1 + 0.55 * noise2(y * 0.16, q * 0.35, 41) + 0.22 * noise2(y * 0.6, q * 0.9, 42)) + 38 * Math.max(0, d - 1.8); }
   return z;
 }
 export function wallN(r, x, y, h = 0.14) {

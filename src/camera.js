@@ -7,9 +7,9 @@ export class Camera {
   update(c, dt, asp, mode) {
     const port = asp < 0.8, air = c.state === 'air', drop = c.state === 'fall' || c.state === 'hang' || c.state === 'down';
     let g;
-    if (mode === 'title') g = port ? { dist: 6.6, yaw: 0.80, pitch: 0.10, bias: 0.05, lift: -0.95, fov: 0.98 } : { dist: 5.6, yaw: 0.72 + 0.04 * Math.sin(c.time * 0.13), pitch: 0.13, bias: 0.31, lift: 0.18, fov: 0.80 };
-    else g = port ? { dist: 6.3, yaw: 0.62, pitch: 0.19, bias: 0.085, lift: 0.34, fov: 0.98 } : { dist: 5.5, yaw: 0.60, pitch: 0.20, bias: 0.15, lift: 0.46, fov: 0.86 };
-    if (c.coiling) { g.dist += 0.7; g.lift += 0.45; g.fov += 0.04; }
+    if (mode === 'title') g = port ? { dist: 6.6, yaw: 0.80, pitch: 0.10, bias: 0.05, lift: -1.35, fov: 0.98 } : { dist: 5.6, yaw: 0.72 + 0.04 * Math.sin(c.time * 0.13), pitch: 0.13, bias: 0.31, lift: 0.18, fov: 0.80 };
+    else g = port ? { dist: 6.3, yaw: 0.62, pitch: 0.19, bias: 0.125, lift: 0.34, fov: 0.98 } : { dist: 4.95, yaw: 0.62, pitch: 0.19, bias: 0.15, lift: 0.50, fov: 0.86 };
+    if (c.coiling) { g.dist += 0.7; g.lift += port ? 1.0 : 0.45; g.fov += 0.04; }
     if (air) { g.dist += 0.5; g.lift += 0.25; g.pitch -= 0.05; g.yaw += 0.12; }
     if (drop) { g.dist += c.route.fall === 'rope' ? 2.2 : 3.0; g.pitch = c.route.fall === 'pads' ? 0.34 : c.state === 'down' ? 0.42 : 0.62; g.lift = 0.2; }
     if (c.w.mantle > 0.3 && mode !== 'title') g.pitch += 0.05;

@@ -8,7 +8,7 @@ import { areteX } from './routes.js';
 import { forest, pads, boat, arch } from './scenery.js';
 import { perspective, viewMatrix, mulMat, dot, cross, norm } from './math.js';
 
-const FAR_H = 48, STRIPS = 24, MAX_MARK = 64, MAX_PUFF = 420;
+const FAR_H = 96, STRIPS = 24, MAX_MARK = 64, MAX_PUFF = 420;
 
 export class Renderer {
   constructor(canvas, { mobile = false, quality = null } = {}) {
@@ -71,12 +71,12 @@ export class Renderer {
   clearChunks() { for (const M of [this.near, this.farM]) { M.forEach((m) => this.free(m)); M.clear(); } }
   /** Keep the rock around the climber built; at most one new chunk per frame once running. */
   stream(y, all = false) {
-    const gl = this.gl, c = Math.floor(y / CHUNK), want = [0, 1, -1, 2, -2, -3].map((k) => c + k), f = Math.floor(y / FAR_H), wf = [f, f - 1, f + 1, f - 2, f - 3];
+    const gl = this.gl, c = Math.floor(y / CHUNK), want = [0, 1, -1, 2, -2, -3].map((k) => c + k), f = Math.floor(y / FAR_H), wf = this.route.fall === 'rope' ? [f, f - 1, f + 1, f - 2, f - 3, f - 4, f - 5, f - 6, f - 7, f - 8] : [f, f - 1, f + 1];
     let budget = all ? 99 : 1;
     const need = (M, k, make) => { if (M.has(k) || budget <= 0) return; budget--; const b = make(); M.set(k, mesh(gl, b.attrs(), b.index())); };
     for (const k of want) need(this.near, k, () => this.wall.chunk(k, this.quality > 0.5 ? 0.16 : 0.2));
     for (const k of wf) need(this.farM, k, () => this.wall.far(k, FAR_H));
-    for (const [M, w] of [[this.near, want], [this.farM, wf]]) for (const [k, m] of M) if (Math.abs(k - w[0]) > 4) { this.free(m); M.delete(k); }
+    for (const [M, w] of [[this.near, want], [this.farM, wf]]) for (const [k, m] of M) if (!w.includes(k) && Math.abs(k - w[0]) > 4) { this.free(m); M.delete(k); }
   }
 
   shadowMatrix(eye, focus, R = 8.5) {
@@ -122,9 +122,9 @@ export class Renderer {
     for (const [k, m] of this.near) { use(gl, this.prog.rock, { uOff: chunk(k, CHUNK), uOrg: [0, k * CHUNK, 0] }); draw(m); }
     for (const [k, m] of this.farM) { use(gl, this.prog.rock, { uOff: chunk(k, FAR_H), uOrg: [0, k * FAR_H, 0], uFar: 1 }); draw(m); }
     if (r.fall === 'sea') {
-      use(gl, this.prog.rock, { uOff: [-46 - eye[0], floor, -58 - eye[2]], uOrg: [0, s.floorY, 0], uFar: 1, uScale: 1.35 }); draw(this.props.arch);
+      use(gl, this.prog.rock, { uOff: [-92 - eye[0], floor, -46 - eye[2]], uOrg: [0, s.floorY, 0], uFar: 1, uScale: 1.35 }); draw(this.props.arch);
       const bob = (x, z, k) => [x - eye[0], floor + 0.12 * Math.sin(s.time * 0.9 + x), z - eye[2]];
-      use(gl, this.prog.model, env); for (const [m, x, z] of [['sail', -88, -34], ['motor', -47, -23], ['sail', -240, -190], ['sail', -128, -118], ['motor', -160, -60]]) { use(gl, this.prog.model, { uOff: bob(x, z) }); draw(this.props[m]); }
+      use(gl, this.prog.model, env); for (const [m, x, z] of [['sail', -78, -12], ['motor', -58, -34], ['sail', -240, -190], ['sail', -128, -118], ['motor', -160, -60]]) { use(gl, this.prog.model, { uOff: bob(x, z) }); draw(this.props[m]); }
       use(gl, this.prog.sea, env, { uDown: -floor, uSize: 5200, uEye: eye, uSplash: s.splash, uArete: areteX(s.floorY) }); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else if (r.fall === 'pads') {
       use(gl, this.prog.model, env, { uOff: at }); draw(this.props.pads); use(gl, this.prog.model, { uOff: [-eye[0], floor, -eye[2]] }); draw(this.props.forest);
@@ -135,7 +135,7 @@ export class Renderer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     const nm = Math.min(s.marks.length, MAX_MARK);
     if (nm) {
-      s.marks.slice(0, nm).forEach((m, i) => { const q = rel(m.p); this.mI.set([q[0] - F[0] * 0.22, q[1] - F[1] * 0.22, q[2] - F[2] * 0.22, m.size], i * 4); this.mJ.set([...m.col, m.kind + Math.min(Math.max(m.a, 0), 0.985)], i * 4); });
+      s.marks.slice(0, nm).forEach((m, i) => { const q = rel(m.p), k = 1 - 0.42 / Math.hypot(...q); this.mI.set([q[0] * k, q[1] * k, q[2] * k, m.size * k], i * 4); this.mJ.set([...m.col, m.kind + Math.min(Math.max(m.a, 0), 0.985)], i * 4); });
       upload(gl, this.marks.buffers[0], this.mI, nm * 4); upload(gl, this.marks.buffers[1], this.mJ, nm * 4);
       use(gl, this.prog.mark, { uVP: VP, uRight: R, uUp: U, uTime: s.time }); gl.bindVertexArray(this.marks.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nm);
     }

@@ -28,7 +28,7 @@ button:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
 #pump .track i { background: #6fdc7f; border-radius: 6px; transition: background .3s; } #pump.mid .track i { background: #ffc23d; } #pump.high .track i { background: #ff4a26; }
 #pump.high span { color: #ff9a80; }
 
-#callouts { position: absolute; top: 14vh; left: 0; right: 0; display: grid; justify-items: center; gap: 2px; }
+#callouts { position: absolute; top: max(150px, 24vh); left: var(--pad); display: grid; justify-items: start; gap: 2px; }
 .callout { display: flex; align-items: baseline; gap: 12px; animation: pop 1.9s cubic-bezier(.2, .9, .3, 1) both; }
 .callout b { font-size: clamp(19px, 2.4vw, 27px); font-weight: 650; letter-spacing: -.01em; } .callout span { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .callout.big b { font-size: clamp(28px, 4vw, 48px); font-weight: 750; letter-spacing: -.025em; color: var(--warm); }
@@ -79,7 +79,7 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
 #legend { list-style: none; padding: 0; display: grid; gap: 8px; align-content: start; } #legend li { display: flex; align-items: center; gap: 10px; font-weight: 650; } #legend li::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--c); } #legend span { font-weight: 500; }
 
 #load { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; background: linear-gradient(#2a3b50, #8f7a62); transition: opacity .6s, visibility .6s; } #load .track { width: 220px; }
-.ready #load { opacity: 0; visibility: hidden; }
+.ready #load { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .touch { display: none; }
 @media (pointer: coarse) {
@@ -87,12 +87,12 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
   #pads { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); transform: none; justify-content: space-between; align-items: flex-end; }
   #pads button { justify-content: center; min-width: 88px; height: 64px; border-radius: 18px; padding: 0 10px; font-size: 15px; touch-action: none; } #pads [data-act="dyno"] { order: 9; min-width: 112px; height: 76px; font-size: 19px; }
   #tools { top: calc(max(18px, env(safe-area-inset-top)) + 88px); bottom: auto; } #tools button { padding: 10px 14px; }
-  #pump { bottom: calc(var(--low) + 88px); } #hint { bottom: calc(var(--low) + 124px); } #callouts { top: 20vh; }
+  #pump { bottom: calc(var(--low) + 88px); } #hint { bottom: calc(var(--low) + 124px); } #callouts { top: max(132px, 22vh); }
 }
 @media (pointer: coarse) and (orientation: portrait) {
   #pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #pads button { min-width: 0; width: 100%; height: 60px; padding: 0 4px; font-size: 14px; white-space: normal; line-height: 1.1; }
   #pads [data-act="dyno"] { order: -1; grid-column: 1 / 5; height: 60px; font-size: 19px; }
-  #pump { left: 12px; right: 12px; width: auto; bottom: calc(var(--low) + 138px); display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #pump .track { margin: 0; } #hint { bottom: calc(var(--low) + 172px); } #callouts { top: 23vh; }
+  #pump { left: 12px; right: 12px; width: auto; bottom: calc(var(--low) + 138px); display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #pump .track { margin: 0; } #hint { bottom: calc(var(--low) + 172px); } #callouts { top: 128px; }
 }
 @media (max-width: 640px) {
   #intro { background: linear-gradient(0deg, rgb(var(--ink) / .92), rgb(var(--ink) / .60) 58%, transparent); padding: 20px 18px; } #intro > :last-child { margin-bottom: 0; }
@@ -100,5 +100,5 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
   .left .track { width: 140px; } .cols { grid-template-columns: 1fr; gap: 20px; } #feet { margin-left: 2px; font-size: 14px; }
 }
 @media (max-height: 620px) { h1 { font-size: 60px; } #quick { font-size: 13px; } }
-@media (max-height: 480px) { h1 br { display: none; } h1 { font-size: 42px; } #lead { margin: 10px 0; font-size: 14px; } .pick button { padding: 7px 12px; } #quick { display: none; } #callouts { top: 12vh; } #tools { top: 84px; } }
+@media (max-height: 480px) { h1 br { display: none; } h1 { font-size: 42px; } #lead { margin: 10px 0; font-size: 14px; } .pick button { padding: 7px 12px; } #quick { display: none; } #callouts { top: 118px; } #tools { top: 100px; } }
 @media (prefers-reduced-motion: reduce) { .callout { animation-name: fade; } @keyframes fade { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } }

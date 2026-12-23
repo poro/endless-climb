@@ -28,7 +28,7 @@ void main(){
   float st = smoothstep(.50,.68,sk)*uStreaks*(1.-hold*.6); col = mix(col,uStreak,st*.72);
   float pale = smoothstep(.44,.30,sk); col = mix(col,col*1.28+.02,pale*.7);
   col *= .62+.76*mix(b.x,c.x,.5)*(.8+.4*a.x);
-  if(uKind<.5||uKind>2.5){ float g = texture(uNoise,vW.xy*2.9+vW.z*2.).b, g2 = texture(uNoise,vW.xy*1.7).a; col *= mix(1.,.74+.52*g,nr); col += .07*smoothstep(.68,.85,g2)*nr; }
+  if(uKind<.5||uKind>2.5){ float g = texture(uNoise,vW.xy*2.9+vW.z*2.).b, g2 = texture(uNoise,vW.xy*1.7).a; col *= mix(1.,.89+.22*g,nr); col += .07*smoothstep(.68,.85,g2)*nr; }
   float crack = clamp(a.y*(1.-hold)+b.y*.75*(1.-hold*.8)+c.y*.35*nr*(1.-hold*.7),0.,1.); col *= 1.-crack*.72;
   if(uKind>.5&&uKind<1.5) col = mix(col, vec3(.42,.12,.035), smoothstep(.35,.9,crack)*.30);
   if(uKind>1.5&&uKind<2.5){ float ms = smoothstep(.52,.72,m2.a+N0.y*.55)*smoothstep(-.1,.4,N.y+.15); col = mix(col, vec3(.13,.17,.04)*(.6+c.x), ms*.75*(1.-hold)); }
@@ -112,7 +112,7 @@ void main(){
   float fo = smoothstep(1.9+1.3*sw,.1,d)*smoothstep(.40,.66,lace+.06)*.9+smoothstep(7.5+2.*sw,4.,d)*smoothstep(3.,5.,d)*smoothstep(.60,.80,lace)*.55;
   fo += arf*smoothstep(.35,.65,lace+.1); fo += smoothstep(1.52,1.68,h)*smoothstep(.5,.75,lace)*.5*smoothstep(400.,60.,dist);
   if(rt>0.&&rt<7.) { float rr = rt*3.4; fo += smoothstep(1.2+rt*2.0,.2,rs)*smoothstep(.30+rt*.06,.62+rt*.04,lace+.06)*exp(-rt*.35)*1.3+exp(-pow((rs-rr)*1.6,2.))*exp(-rt*.8)*smoothstep(.30,.6,lace+.1)*1.1; }
-  col = mix(col, vec3(.93,.97,.98)*(uSunCol*.24*(.4+.6*sh)+uAmb*.55), clamp(fo,0.,1.)*.92);
+  col = mix(col, vec3(.93,.97,.98)*(uSunCol*.27*(.4+.6*sh)+uAmb*.68), clamp(fo,0.,1.)*.92);
   vec3 hz = mix(skyGrad(normalize(vec3(-V.x,.03,-V.z))),uHor,.4); col = mix(col,hz,1.-exp(-pow(dist/3400.,1.3)));
   o = vec4(col,1.);
 }`;
@@ -155,7 +155,7 @@ in vec2 vQ; in vec4 vJ; in vec3 vPos; out vec4 o;                           // x
 void main(){
   float r = length(vQ); if(r>1.) discard; vec3 lit = uSunCol*.24+uAmb*.62;
   if(vJ.z<.5){ float n = texture(uNoise,vQ*.17+vJ.y*7.).a*.7+texture(uNoise,vQ*.45+vJ.y*3.).r*.3; float a = smoothstep(1.,.05,r+(.5-n)*2.4)*smoothstep(1.,.7,r)*vJ.x; o = vec4(vec3(.96,.95,.92)*lit*a,a); }
-  else { float n = texture(uNoise,vQ*.5+vJ.y*9.).b, a = smoothstep(1.,.55,r+(.5-n)*1.1)*vJ.x; vec3 wc = mix(vec3(.30,.72,.74),vec3(.95,1.,1.),smoothstep(.25,.75,n*.7+(1.-r)*.25+vQ.y*.2)); o = vec4(wc*lit*1.25*a,a*.9); }
+  else { float n = texture(uNoise,vQ*.5+vJ.y*9.).b, a = smoothstep(1.,.55,r+(.5-n)*1.1)*vJ.x; vec3 wc = mix(vec3(.50,.84,.85),vec3(1.),smoothstep(.15,.60,n*.7+(1.-r)*.25+vQ.y*.2)); o = vec4(wc*lit*1.25*a,a*.9); }
 }`;
 
 export const BRIGHT_FS = HEAD + `

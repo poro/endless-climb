@@ -11,7 +11,7 @@ export class Particles {
   splash(p) {
     const drop = (n, r0, out, up0, up1, sz, grow) => { for (let i = 0; i < n; i++) { const a = rand(0, 6.283), r = r0 * Math.sqrt(Math.random()), o = out * rand(0.7, 1.15); this.add([p[0] + Math.cos(a) * r, p[1] + 0.05, p[2] + Math.sin(a) * r], [Math.cos(a) * o, rand(up0, up1), Math.sin(a) * o], { life: rand(1.0, 2.3), size: sz * rand(0.4, 1.3), grow: grow * rand(0.4, 1.2), alpha: rand(0.65, 1), g: 9.8, drag: 0.30, kind: 1, floor: p[1] - 0.15 }); } };
     const mist = (n, up, sz, al) => { for (let i = 0; i < n; i++) { const a = rand(0, 6.283), o = rand(0.2, 2.4); this.add([p[0] + Math.cos(a) * 0.4, p[1] + 0.3, p[2] + Math.sin(a) * 0.4], [Math.cos(a) * o, rand(0.3, 1) * up, Math.sin(a) * o], { life: rand(1.0, 2.4), size: sz * rand(0.6, 1.2), grow: rand(0.4, 1.0), alpha: al * rand(0.6, 1.2), g: 4, drag: 1.1 }); } };
-    drop(270, 0.7, 3.8, 3, 7.8, 0.065, 0.06); drop(200, 0.35, 1.2, 4, 11.5, 0.08, 0.08); drop(150, 0.9, 5.8, 1.2, 3.6, 0.045, 0.04); mist(16, 7, 0.40, 0.20);
+    drop(270, 0.7, 3.8, 3, 7.8, 0.080, 0.08); drop(230, 0.35, 1.2, 4, 11.5, 0.11, 0.11); drop(150, 0.9, 5.8, 1.2, 3.6, 0.045, 0.04); mist(22, 8, 0.45, 0.28);
     this.later.push([0.42, () => { drop(120, 0.2, 0.6, 5, 9.5, 0.10, 0.12); mist(8, 6, 0.3, 0.26); }]);
   }
   update(dt, eye) {

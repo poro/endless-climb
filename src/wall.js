@@ -5,7 +5,7 @@ import { Builder } from './builder.js';
 
 /** Pump per second, colour of its ring, label and what it is good for. */
 export const TYPES = {
-  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.92, 1.02, 0.82] },
+  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.97, 1.02, 0.85] },
   crimp:      { pump: 0.082, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.06, 0.98, 0.80] },
   sloper:     { pump: 0.105, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [1.00, 0.92, 1.03] },
   pinch:      { pump: 0.062, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.10, 0.91, 0.90] },
@@ -137,8 +137,8 @@ function holdMesh(b, h, r, y0, step) {
     case 'jug':
       if (h.lip) { lump(0.40, 0.085, 0.14, { e: 0.6, e2: 0.5, topFlat: 0.8, rough: 0.16, pocket: [0, 1, 0.035], chalk: up }); break; }
       lump(0.165, 0.092, 0.140, { e: 0.80, e2: 0.62, rough: 0.12, pocket: [0, 1, 0.075], chalk: up }); break;
-    case 'crimp': lump(0.155, 0.027, 0.060, { e: 0.55, e2: 0.42, rough: 0.20, skirt: 0.085, contact: 0.80, chalk: (x, y, q) => clamp(y * 1.6 + 0.25) * 0.95 }); break;
-    case 'sloper': lump(0.24, 0.175, 0.125, { e: 1, e2: 0.95, rough: 0.13, skirt: 0.12, contact: 0.5, chalk: (x, y, q) => clamp(y + 0.45) * (1 - q * 0.6) * 0.85 }); break;
+    case 'crimp': lump(0.155, 0.027, 0.060, { e: 0.55, e2: 0.42, rough: 0.20, skirt: 0.085, contact: 0.80, chalk: (x, y, q) => clamp(y * 1.6 + 0.25) * 0.72 }); break;
+    case 'sloper': lump(0.24, 0.175, 0.125, { e: 1, e2: 0.95, rough: 0.13, skirt: 0.12, contact: 0.5, chalk: (x, y, q) => clamp(y + 0.45) * (1 - q * 0.6) * 0.50 }); break;
     case 'pinch': lump(0.052, 0.165, 0.130, { e: 0.75, e2: 0.55, rough: 0.16, chalk: (x, y, q) => Math.abs(x) * q * 0.95 }); break;
     case 'sidepull': { const k = h.side; lump(0.066, 0.200, 0.125, { e: 0.8, e2: 0.55, bend: -k * 0.30, rough: 0.14, pocket: [-k, 0, 0.045], contact: 0.7, chalk: (x, y, q) => clamp(-x * k * 1.3) * ss(0.2, 0.6, q) + 0.10 }); break; }
     case 'crack': lump(0.040, 0.14, 0.055, { e: 0.8, e2: 0.6, cx: h.side * 0.085, rough: 0.22, skirt: 0.06, chalk: (x) => clamp(-x * h.side * 1.2 + 0.1) * 0.8 }); break;

@@ -60,69 +60,97 @@ export class BodyMesh {
 
 function dress(b, j, k, c) {
   const { spine, side, front, neck, head, headUp, look } = j, B = (f, s, u) => mad(mad(mul(front, f), side, s), spine, u), skin = SKIN;
-  b.snow = 0; b.special = 0;
+  const mat = (m) => { b.snow = m; }, LEG = k.long ? 2 : 1, TOP = k.top ? 2 : 1; b.snow = 0; b.special = 0;   // 1 skin, 2 cloth, 3 hair
   for (let i = 0; i < 2; i++) {
     const s = i ? 1 : -1, H = j.hip[i], K = j.kn[i], A = j.an[i], td = norm(sub(K, H)), sd = norm(sub(A, K)), back = flat(add([0, 0, 1], mul(td, 0.01)), sd);
     // Bare or dressed legs: quads, calf, ankle.
     const L = k.long ? k.legs : skin, f = k.long ? 1.10 : 1;
-    b.tube([mad(H, td, -0.03), mad(H, td, 0.10), lerp3(H, K, 0.55), mad(K, td, -0.05), K], [0.088, 0.092, 0.078, 0.060, 0.056].map((x) => x * f), L, { gloss: 0.10, seg: 14 });
-    b.tube([K, mad(mad(K, sd, 0.11), back, 0.016), mad(mad(K, sd, 0.22), back, 0.010), mad(K, sd, SHIN - 0.10), mad(A, sd, -0.01)], [0.056, 0.061, 0.050, 0.037, 0.036].map((x) => x * (k.long ? 1.12 : 1)), k.long ? k.legs : skin, { gloss: 0.10, seg: 14 });
-    if (!k.long) b.tube([mad(H, td, -0.05), mad(H, td, 0.10), mad(H, td, 0.24), mad(H, td, 0.285)], [0.108, 0.112, 0.112, 0.114], (t) => (t > 0.90 ? k.trim : k.legs), { gloss: 0.08, seg: 14 });
-    else b.tube([mad(A, sd, -0.075), mad(A, sd, -0.045)], [0.047, 0.048], mul(k.legs, 0.7), { sub: 1 });
-    // Climbing shoe: heel cup, downturned toe, rubber rand.
-    const T = j.toe[i], up = flat(mul(sd, -1), T), sole = mul(up, -1), S = cross(T, up);
-    b.tube([mad(A, sd, -0.02), mad(A, sd, 0.03)], [0.040, 0.043], k.shoe, { sub: 1, gloss: 0.3 });
-    b.tube([mad(mad(A, T, -0.055), sole, 0.028), mad(mad(A, T, 0.02), sole, 0.032), mad(mad(A, T, 0.09), sole, 0.042), mad(mad(A, T, 0.155), sole, 0.062)], [0.036, 0.045, 0.045, 0.026], (t, a) => (Math.sin(a) > 0.35 ? [0.025, 0.025, 0.03] : k.shoe), { side: S, flat: 0.80, gloss: 0.35, sub: 3 });
-    // Arms: deltoid, biceps, elbow, forearm, wrist.
-    const h = j.sh[i], E = j.el[i], W = j.ha[i], ud = norm(sub(E, h)), fd = norm(sub(W, E)), pumpC = lerp3(skin, [0.72, 0.26, 0.18], clamp((c.pump - 0.35) * 0.9));
-    b.tube([mad(h, side, -s * 0.055), h, mad(h, ud, 0.085), lerp3(h, E, 0.58), mad(E, ud, -0.03), E], [0.060, 0.066, 0.059, 0.052, 0.042, 0.041], skin, { gloss: 0.14, seg: 14 });
-    b.tube([E, mad(E, fd, 0.055), mad(E, fd, 0.12), mad(E, fd, 0.20), mad(W, fd, -0.02)], [0.041, 0.050, 0.045, 0.033, 0.027], pumpC, { gloss: 0.14, seg: 14 });
-    if (k.sleeve === 1) { b.tube([mad(h, side, -s * 0.05), h, lerp3(h, E, 0.5), E, lerp3(E, W, 0.5), lerp3(E, W, 0.90)], [0.074, 0.080, 0.066, 0.056, 0.055, 0.041], (t) => (t > 0.95 ? k.trim : k.top), { gloss: 0.18 }); }
-    else if (k.sleeve) b.tube([mad(h, side, -s * 0.05), h, mad(h, ud, 0.09), mad(h, ud, 0.165)], [0.072, 0.079, 0.072, 0.073], (t) => (t > 0.90 ? k.trim : k.top), { gloss: 0.08 });
+    mat(LEG);
+    b.tube([mad(H, td, -0.03), mad(H, td, 0.09), mad(H, td, 0.20), mad(H, td, 0.32), mad(K, td, -0.055), K], [0.088, 0.095, 0.086, 0.068, 0.054, 0.052].map((x) => x * f), L, { gloss: 0.10, seg: 16 });
+    b.tube([K, mad(mad(K, sd, 0.06), back, 0.010), mad(mad(K, sd, 0.13), back, 0.020), mad(mad(K, sd, 0.22), back, 0.012), mad(K, sd, SHIN - 0.12), mad(A, sd, -0.01)], [0.052, 0.054, 0.062, 0.048, 0.034, 0.034].map((x) => x * (k.long ? 1.12 : 1)), L, { gloss: 0.10, seg: 16 });
+    const kf = norm(sub(mul(td, 1), sd)), kcol = k.long ? mul(k.legs, 0.80) : mul(skin, 1.10);                  // kneecap
+    if (len(sub(td, sd)) > 0.15) b.ball(mad(K, kf, 0.022), k.long ? 0.050 : 0.043, kcol, 0.10, [1, 1.05, 1], 12);
+    if (!k.long) { mat(2); b.tube([mad(H, td, -0.05), mad(H, td, 0.08), mad(H, td, 0.19), mad(H, td, 0.27), mad(H, td, 0.292)], [0.108, 0.114, 0.115, 0.121, 0.120], (t, a) => (t > 0.93 ? k.trim : Math.abs(Math.cos(a) - 0.05) < 0.13 ? k.trim : k.legs), { gloss: 0.08, seg: 24 }); }
+    else b.tube([mad(A, sd, -0.080), mad(A, sd, -0.045)], [0.047, 0.049], mul(k.legs, 0.6), { sub: 1 });
+    // Climbing shoe: heel cup, straps, bright upper, thick contrasting rubber sole and rand.
+    const T = j.toe[i], up = flat(mul(sd, -1), T), sole = mul(up, -1), S = cross(T, up); mat(0);
+    b.tube([mad(A, sd, -0.022), mad(A, sd, 0.03)], [0.041, 0.045], k.shoe, { sub: 1, gloss: 0.3 });
+    b.tube([mad(mad(A, T, -0.060), sole, 0.026), mad(mad(A, T, 0.02), sole, 0.028), mad(mad(A, T, 0.09), sole, 0.038), mad(mad(A, T, 0.160), sole, 0.058)], [0.038, 0.046, 0.045, 0.024], k.shoe, { side: S, flat: 0.80, gloss: 0.35, sub: 3 });
+    b.tube([mad(mad(A, T, -0.070), sole, 0.050), mad(mad(A, T, 0.02), sole, 0.060), mad(mad(A, T, 0.09), sole, 0.066), mad(mad(A, T, 0.172), sole, 0.076)], [0.037, 0.047, 0.049, 0.030], [0.020, 0.020, 0.024], { side: S, flat: 0.42, gloss: 0.30, sub: 3 });
+    b.tube([mad(mad(A, T, -0.074), sole, 0.036), mad(mad(A, T, 0.02), sole, 0.045), mad(mad(A, T, 0.09), sole, 0.052), mad(mad(A, T, 0.166), sole, 0.064)], [0.038, 0.0495, 0.0500, 0.029], [0.92, 0.88, 0.78], { side: S, flat: 0.16, gloss: 0.20, sub: 3 });
+    for (const q of [0.035, 0.075]) b.tube([mad(mad(A, T, q), sole, 0.020 + q * 0.12), mad(mad(A, T, q + 0.017), sole, 0.021 + q * 0.12)], [0.0475, 0.0475], [0.92, 0.88, 0.78], { side: S, flat: 0.84, sub: 1, seg: 12, cap: false });
+    // Arms: deltoid, biceps and triceps, a real elbow, forearm that narrows to the wrist.
+    const h = j.sh[i], E = j.el[i], W = j.ha[i], ud = norm(sub(E, h)), fd = norm(sub(W, E)), pumpC = lerp3(skin, [0.72, 0.26, 0.18], clamp((c.pump - 0.35) * 0.9)), hinge = cross(ud, fd), bent = len(hinge) > 0.12, ef = bent ? norm(sub(ud, fd)) : back;
+    mat(1);
+    b.tube([mad(h, side, -s * 0.055), h, mad(h, ud, 0.07), mad(h, ud, 0.13), mad(h, ud, 0.20), mad(E, ud, -0.04), E], [0.058, 0.070, 0.063, 0.050, 0.053, 0.038, 0.036], (t) => mul(skin, 1 - 0.20 * Math.exp(-Math.pow((t - 0.47) * 12, 2))), { gloss: 0.16, seg: 16 });
+    b.tube([E, mad(E, fd, 0.035), mad(E, fd, 0.085), mad(E, fd, 0.15), mad(E, fd, 0.21), mad(W, fd, -0.02)], [0.036, 0.046, 0.051, 0.040, 0.029, 0.025], pumpC, { gloss: 0.16, seg: 16 });
+    b.ball(mad(E, ef, 0.014), 0.031, mul(skin, 1.08), 0.12, [1, 1, 1], 10);
+    if (k.sleeve === 1) { mat(2); b.tube([mad(h, side, -s * 0.05), h, lerp3(h, E, 0.5), E, lerp3(E, W, 0.45), lerp3(E, W, 0.88)], [0.074, 0.084, 0.066, 0.053, 0.058, 0.040], (t) => (t > 0.95 ? k.trim : k.top), { gloss: 0.18, seg: 16 }); b.ball(mad(E, ef, 0.020), 0.045, mul(k.top, 0.72), 0.14, [1, 1, 1], 12); }
+    else if (k.sleeve) { mat(2); b.tube([mad(h, side, -s * 0.05), h, mad(h, ud, 0.08), mad(h, ud, 0.150)], [0.072, 0.083, 0.076, 0.074], (t) => (t > 0.90 ? k.trim : k.top), { gloss: 0.08, seg: 16 }); }
+    else b.ball(mad(mad(h, side, s * 0.012), front, -0.012), 0.066, skin, 0.16, [1, 1.05, 0.95], 14);          // deltoid cap
     hand(b, W, fd, i, c, k);
   }
+  mat(TOP);
   // Torso: hips, narrow waist, lats, shoulders. Bare skin on Mallorca, with shoulder blades and spine groove.
   const T = k.top || skin, f = k.top ? 1.05 : 1, shade = (t, a) => { if (k.top) return t > 0.93 ? k.trim : k.top; const back = -Math.sin(a), groove = Math.exp(-Math.pow(Math.cos(a) * 7, 2)) * clamp(back) * (t > 0.15 && t < 0.85 ? 1 : 0); return mul(skin, 1 - groove * 0.34 - 0.10 * clamp(back) * Math.exp(-Math.pow((t - 0.66) * 9, 2)) * (Math.abs(Math.cos(a)) > 0.3 ? 1 : 0)); };
   b.tube([B(0, 0, -0.02), B(0.0, 0, 0.08), B(0.004, 0, 0.20), B(0.004, 0, 0.32), B(0, 0, 0.42), B(0.0, 0, 0.475), B(0.012, 0, 0.53)], [0.146, 0.132, 0.142, 0.176, 0.182, 0.138, 0.064].map((x) => x * f), shade, { side, flat: 0.64, sub: 6, seg: 22, gloss: k.top ? 0.08 : 0.16 });
   for (const s of [-1, 1]) b.ball(B(-0.050, s * 0.080, 0.36), 0.070, T, k.top ? 0.08 : 0.16, [1, 1.25, 0.62], 14);   // shoulder blades
+  for (const s of [-1, 1]) b.tube([B(-0.012, s * 0.045, 0.500), B(-0.022, s * 0.115, 0.470), B(-0.015, s * 0.178, 0.440)], [0.050, 0.050, 0.052], T, { gloss: 0.12, sub: 3 });   // trapezius into the shoulder
   // Hips and seat.
+  mat(2);
   const hs = j.hipSide, HB = (x, y, z) => add(mad(mul(hs, x), spine, y), [0, 0, z]);
   b.tube([HB(0, -0.10, 0.01), HB(0, -0.03, 0.012), HB(0, 0.055, 0.004)], [0.118, 0.158, 0.142], k.legs, { side: hs, flat: 0.72, sub: 4, seg: 18, gloss: 0.08 });
   for (const s of [-1, 1]) b.ball(HB(s * 0.070, -0.055, 0.052), 0.082, k.legs, 0.08, [1, 1.05, 0.9], 12);
   b.tube([HB(0, 0.045, 0.004), HB(0, 0.072, 0.004)], [0.146, 0.143], k.harness ? [0.05, 0.055, 0.065] : k.trim, { side: hs, flat: 0.75, sub: 1, seg: 18, gloss: 0.2 });
-  // Chalk bag with a rim of chalk.
-  const bg = HB(0.0, 0.0, 0.158), ug = norm(add(spine, [0, 0, 0.22]));
-  b.tube([mad(bg, ug, -0.090), mad(bg, ug, -0.02), mad(bg, ug, 0.052)], [0.046, 0.055, 0.056], k.bag, { gloss: 0.10, sub: 3 });
-  b.tube([mad(bg, ug, 0.050), mad(bg, ug, 0.066)], [0.060, 0.058], [0.90, 0.90, 0.88], { sub: 1, gloss: 0.02 });
+  mat(0); b.tube([HB(0, 0.050, 0.004), HB(0, 0.062, 0.004)], [0.151, 0.151], [0.10, 0.10, 0.11], { side: hs, flat: 0.76, sub: 1, seg: 18, gloss: 0.2 });   // chalk bag belt
+  // Chalk bag: stiff rim, fleece and chalk inside, a trim band, a brush in its loop.
+  const bg = HB(0.0, -0.012, 0.172), ug = norm(add(spine, [0, 0, 0.30])), bs = flat(hs, ug); mat(2);
+  b.tube([mad(bg, ug, -0.105), mad(bg, ug, -0.07), mad(bg, ug, 0.0), mad(bg, ug, 0.056)], [0.044, 0.056, 0.060, 0.063], (t) => (t > 0.42 && t < 0.60 ? k.bag2 || [0.93, 0.90, 0.82] : k.bag), { gloss: 0.10, sub: 4, seg: 16 }); mat(0);
+  b.tube([mad(bg, ug, 0.048), mad(bg, ug, 0.064)], [0.068, 0.067], [0.05, 0.05, 0.06], { sub: 1, gloss: 0.2, seg: 16 });
+  b.ball(mad(bg, ug, 0.066), 0.056, [0.74, 0.735, 0.71], 0.02, [1, 0.28, 1], 14);
+  b.tube([add(mad(bg, bs, 0.066), [0, -0.06, 0]), add(mad(bg, bs, 0.074), [0, 0.075, 0])], [0.007, 0.007], [0.62, 0.40, 0.18], { seg: 6, sub: 1 }); b.tube([add(mad(bg, bs, 0.074), [0, 0.065, 0]), add(mad(bg, bs, 0.077), [0, 0.105, 0])], [0.011, 0.012], [0.90, 0.88, 0.80], { seg: 6, sub: 1 });
   if (k.harness) {
     for (let i = 0; i < 2; i++) { const td = norm(sub(j.kn[i], j.hip[i])); b.tube([mad(j.hip[i], td, 0.115), mad(j.hip[i], td, 0.150)], [0.108, 0.106], k.trim, { sub: 1, gloss: 0.2 }); }
     // A rack of cams and draws on the gear loops.
     for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, q = i % 3, p = HB(s * (0.128 + 0.008 * q), 0.03 - 0.01 * q, 0.075 - q * 0.055), sw = 0.05 * Math.sin(c.time * 3 + i), e = add(p, [sw * 0.3, -0.13, 0.02]); b.tube([p, e], [0.007, 0.007], [[0.9, 0.12, 0.05], [0.1, 0.4, 0.9], [0.95, 0.75, 0.05]][q], { seg: 6, sub: 1, cap: false }); b.ball(e, 0.021, [0.62, 0.64, 0.68], 0.8, [1.1, 1, 0.6], 8); }
   }
   // Neck and head.
+  mat(1);
   b.tube([mad(neck, spine, -0.02), mad(mad(neck, spine, 0.06), front, 0.012), mad(head, headUp, -0.04)], [0.062, 0.050, 0.050], skin, { gloss: 0.12, sub: 2 });
   const hx = cross(look, headUp), Hd = (f2, s, u) => mad(mad(mad(head, look, f2), hx, s), headUp, u);
   b.tube([Hd(0.052, 0, -0.098), Hd(0.034, 0, -0.055), Hd(0.018, 0, 0.0), Hd(0.004, 0, 0.055), Hd(0, 0, 0.092)], [0.040, 0.063, 0.079, 0.078, 0.052], skin, { side: hx, flat: 1.16, sub: 4, seg: 16, gloss: 0.12 });
   b.tube([Hd(0.098, 0, 0.012), Hd(0.118, 0, -0.016)], [0.011, 0.015], skin, { sub: 1, seg: 8 });
   for (const s of [-1, 1]) b.ball(Hd(0.0, s * 0.082, -0.005), 0.021, skin, 0.12, [0.7, 1.3, 1], 8);
-  if (k.helmet) {
+  mat(0); if (k.helmet) {
     b.tube([Hd(-0.012, 0, 0.012), Hd(-0.012, 0, 0.05), Hd(-0.008, 0, 0.098)], [0.102, 0.113, 0.080], (t, a) => (Math.abs(Math.cos(a)) > 0.35 && Math.abs(Math.cos(a)) < 0.55 && t > 0.3 ? k.trim : k.helmet), { side: hx, flat: 1.18, sub: 4, seg: 18, gloss: 0.6 });
-    b.tube([Hd(-0.055, 0, -0.045), Hd(-0.045, 0, 0.0)], [0.066, 0.078], k.hair, { side: hx, flat: 0.85, sub: 2, gloss: 0.2 });
+    mat(3); b.tube([Hd(-0.060, 0, -0.075), Hd(-0.052, 0, -0.030), Hd(-0.045, 0, 0.0)], [0.050, 0.072, 0.080], k.hair, { side: hx, flat: 0.85, sub: 2, gloss: 0.2 });
   } else {
-    const cap = k.beanie || k.hair;
+    const cap = k.beanie || k.hair; mat(k.beanie ? 2 : 3);
     b.tube([Hd(-0.036, 0, -0.050), Hd(-0.028, 0, 0.0), Hd(-0.018, 0, 0.045), Hd(-0.006, 0, 0.082), Hd(0.0, 0, 0.108)], k.beanie ? [0.060, 0.082, 0.094, 0.082, 0.045] : [0.056, 0.078, 0.088, 0.080, 0.046], (t) => (k.beanie && t < 0.42 ? (t < 0.2 ? k.hair : mul(cap, 0.7)) : cap), { side: hx, flat: 1.12, sub: 4, seg: 18, gloss: 0.18 });
-    if (!k.beanie) { const sw = 0.03 * Math.sin(c.time * 2.1) - c.vel[0] * 0.02, r = Hd(-0.105, 0, 0.055); b.ball(r, 0.030, k.hair, 0.2, [1, 1, 1], 10); if (c.route.id === 'el-capitan') b.tube([r, add(r, [sw, -0.055, 0.035]), add(r, [sw * 2, -0.15, 0.030])], [0.022, 0.026, 0.008], k.hair, { gloss: 0.25, sub: 3 }); }
+    mat(3); if (!k.beanie) {
+      const sw = 0.03 * Math.sin(c.time * 2.1) - c.vel[0] * 0.02, r = Hd(-0.105, 0, 0.055), tail = c.route.id === 'el-capitan';
+      if (tail) { b.ball(r, 0.032, k.hair, 0.2, [1, 1, 1], 10); b.tube([mad(r, look, 0.012), mad(r, look, -0.012)], [0.026, 0.026], k.trim, { sub: 1, seg: 8 }); b.tube([r, add(r, [sw * 0.6, -0.04, 0.050]), add(r, [sw, -0.11, 0.050]), add(r, [sw * 2, -0.21, 0.032])], [0.022, 0.032, 0.028, 0.008], k.hair, { gloss: 0.25, sub: 4 }); }
+      else for (let q = 0; q < 17; q++) {                                      // sun-bleached mop: overlapping locks from crown to nape
+        const row = q % 3, a = ((q * 0.618) % 1 - 0.5) * 2.7, u0 = [0.085, 0.045, 0.0][row], len0 = [0.075, 0.075, 0.065][row], cs = Math.cos(a), sn = Math.sin(a), w0 = [0.050, 0.088, 0.086][row], fl = 0.006 * Math.sin(c.time * 5 + q) - c.vel[0] * 0.004, col = mul(k.hair, 0.75 + 0.75 * ((q * 0.37) % 1));
+        b.tube([Hd(-cs * w0 * 0.75, sn * w0 * 0.72, u0 + 0.022), Hd(-cs * w0 * 1.12, sn * w0 * 1.02, u0 - len0 * 0.35), Hd(-cs * w0 * 1.22, sn * w0 * 1.10 + fl, u0 - len0)], [0.022, 0.025, 0.006], col, { seg: 7, sub: 3, gloss: 0.25 });
+      }
+    }
+    mat(0);
   }
 }
 /** Palm, four fingers and a thumb that curl for the kind of hold. */
 function hand(b, W, fd, i, c, k) {
   const h = c.hands[i], type = c.state === 'climb' && !(c.act?.kind === 'chalk' && c.act.hand === i) ? h.hold.type : 'open', s = i ? 1 : -1, n = [0, 0, -1];
   const up = type === 'undercling' ? [0, 0.4, -1] : type === 'sidepull' || type === 'crack' ? norm(add(mul([s, 0, 0], type === 'crack' ? -0.3 : 0.6), add(mul(fd, 0.7), [0, 0, -0.5]))) : norm(add(mul(fd, 0.8), [0, 0.35, -0.35]));
-  const D = norm(up), S = norm(cross(D, Math.abs(D[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1])), P = cross(S, D), col = lerp3(SKIN, [0.86, 0.80, 0.74], 0.45), curl = type === 'open' ? 0.25 : type === 'sloper' ? 0.5 : 1;
-  b.tube([mad(W, D, -0.030), mad(W, D, 0.012), mad(W, D, 0.048)], [0.027, 0.041, 0.039], (t) => lerp3(SKIN, col, t), { side: S, flat: 0.52, sub: 2, seg: 10, gloss: 0.08 });
-  const pd = P[2] < 0 ? P : mul(P, -1);
-  for (let f = 0; f < 4; f++) { const r = mad(mad(W, D, 0.046), S, (f - 1.5) * 0.019), l = [0.9, 1, 0.97, 0.8][f], m = mad(mad(r, D, 0.034 * l), pd, 0.006), e = mad(mad(m, D, 0.026 * l * (1 - curl * 0.7)), pd, 0.034 * curl); b.tube([r, m, e], [0.0105, 0.0100, 0.0085], col, { seg: 7, sub: 2, gloss: 0.08 }); }
-  const th = mad(mad(W, D, 0.004), S, (dot(S, [1, 0, 0]) > 0 ? -s : s) * 0.038); b.tube([th, mad(mad(th, D, 0.034), S, (dot(S, [1, 0, 0]) > 0 ? -s : s) * 0.014), mad(mad(th, D, 0.056), pd, 0.014)], [0.014, 0.0125, 0.010], col, { seg: 7, sub: 2, gloss: 0.08 });
+  const D = norm(up), S = norm(cross(D, Math.abs(D[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1])), P = cross(S, D), z = 1.16, tip = lerp3(SKIN, [0.80, 0.76, 0.71], 0.62), knuck = lerp3(SKIN, tip, 0.30), curl = type === 'open' ? 0.25 : type === 'sloper' ? 0.45 : 1, spread = type === 'open' || type === 'sloper' ? 0.10 : 0.03;
+  const pd = P[2] < 0 ? P : mul(P, -1), ts = dot(S, [1, 0, 0]) > 0 ? -s : s; b.snow = 1;
+  b.tube([mad(W, D, -0.034), mad(W, D, 0.006), mad(W, D, 0.030 * z), mad(W, D, 0.050 * z)], [0.025, 0.036 * z, 0.042 * z, 0.040 * z], (t) => lerp3(SKIN, knuck, t), { side: S, flat: 0.48, sub: 2, seg: 12, gloss: 0.08 });
+  for (let f = 0; f < 4; f++) {                                                // each finger: knuckle, middle joint, tip that bites the hold
+    const o = f - 1.5, l = [0.88, 1, 0.96, 0.78][f] * z, F = norm(mad(D, S, o * spread)), r = mad(mad(W, D, (0.050 - Math.abs(o) * 0.003) * z), S, o * 0.0225 * z), m = mad(mad(r, F, 0.034 * l), pd, -0.004), q = mad(mad(m, F, 0.022 * l * (1 - curl * 0.45)), pd, 0.016 * curl), e = mad(mad(q, F, 0.018 * l * (1 - curl * 0.95)), pd, 0.026 * curl);
+    b.ball(mad(r, pd, -0.004), 0.0128 * z, knuck, 0.08, [1, 1, 1], 8); b.tube([r, m, q, e], [0.0112, 0.0118, 0.0102, 0.0082].map((x) => x * z), (t) => lerp3(knuck, tip, clamp(t * 1.4 - 0.2)), { seg: 8, sub: 2, gloss: 0.08 });
+  }
+  const th = mad(mad(W, D, 0.004), S, ts * 0.034 * z); b.tube([th, mad(mad(th, D, 0.030 * z), S, ts * 0.020 * z), mad(mad(mad(th, D, 0.054 * z), S, ts * 0.018 * z), pd, 0.012)], [0.0165, 0.0140, 0.0100].map((x) => x * z), (t) => lerp3(knuck, tip, t), { seg: 8, sub: 2, gloss: 0.08 });
+  b.snow = 0;
 }
 
 /** Rope: gentle sag between the draws, tight when it holds a fall. */

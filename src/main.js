@@ -24,7 +24,7 @@ function boot() {
   catch (e) { body.classList.add('ready', 'broken'); $('lead').textContent = /WebGL2/.test(e.message) ? 'This game needs WebGL2, which this browser does not offer. A current Chrome, Edge, Firefox or Safari will run it.' : 'The graphics could not start: ' + e.message.slice(0, 160); console.error(e); return null; }
 }
 function fresh() {
-  wall = new Wall(ROUTES[id], seed); climber = new Climber(ROUTES[id], wall); pilot = new Autopilot(climber); cam.snap = true; puffs.a = []; splash = [0, 0, -99]; time = 0; hud.clear();
+  wall = new Wall(ROUTES[id], seed); climber = new Climber(ROUTES[id], wall); pilot = new Autopilot(climber); cam.snap = true; puffs.a = []; puffs.later = []; splash = [0, 0, -99]; time = 0; hud.clear();
   anchorX = climber.pel[0]; renderer.setRoute(ROUTES[id], wall); renderer.stream(climber.pel[1], true);
 }
 function setRoute(r) {

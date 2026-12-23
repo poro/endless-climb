@@ -1,18 +1,18 @@
 // Endless wall: holds are generated pitch by pitch, rock meshes chunk by chunk. Same seed, same wall.
 import { SEC, wallZ, wallN, pathX, areteX } from './routes.js';
-import { rng, clamp, mix, cross, flat, mad, add, sub, mul, norm, noise2, TAU } from './math.js';
+import { rng, clamp, mix, ss, lerp3, cross, flat, mad, add, sub, mul, norm, noise2, TAU } from './math.js';
 import { Builder } from './builder.js';
 
 /** Pump per second, colour of its ring, label and what it is good for. */
 export const TYPES = {
-  jug:        { pump: -0.055, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.62, 1.00, 0.55] },
-  crimp:      { pump: 0.046, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.35, 1.05, 0.40] },
-  sloper:     { pump: 0.058, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [0.80, 0.62, 1.30] },
-  pinch:      { pump: 0.036, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.25, 0.58, 0.85] },
-  sidepull:   { pump: 0.040, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.42, 0.78, 1.45] },
-  crack:      { pump: 0.020, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.50, 1.02, 1.05] },
-  undercling: { pump: 0.040, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.25, 1.20, 1.15] },
-  dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.60, 0.58, 0.25] },
+  jug:        { pump: -0.075, col: [0.42, 0.95, 0.50], label: 'Jug', tint: [0.84, 0.98, 0.80] },
+  crimp:      { pump: 0.082, col: [1.0, 0.82, 0.25], label: 'Crimp', tint: [1.06, 0.98, 0.80] },
+  sloper:     { pump: 0.105, col: [0.74, 0.52, 1.0], label: 'Sloper', tint: [0.92, 0.86, 1.04] },
+  pinch:      { pump: 0.062, col: [1.0, 0.46, 0.70], label: 'Pinch', tint: [1.06, 0.86, 0.88] },
+  sidepull:   { pump: 0.066, col: [0.30, 0.74, 1.0], label: 'Sidepull / Gaston', tint: [0.82, 0.92, 1.08] },
+  crack:      { pump: 0.034, col: [0.20, 0.92, 0.80], label: 'Crack / Layback', tint: [0.86, 0.96, 0.95] },
+  undercling: { pump: 0.066, col: [1.0, 0.95, 0.84], label: 'Undercling', tint: [1.02, 0.98, 0.92] },
+  dyno:       { pump: -0.030, col: [1.0, 0.40, 0.12], label: 'Dyno target', tint: [1.26, 0.80, 0.56] },
 };
 export const REACH_X = 1.10, REACH_Y = 1.16, DYNO = 2.75, CHUNK = 8;
 
@@ -76,7 +76,7 @@ export class Wall {
   chunk(c, step = 0.2) {
     const r = this.route, y0 = c * CHUNK, xs = []; for (let x = -9; x < 13.01; x += x < -6.5 || x > 6 ? step * 1.6 : step) xs.push(x);
     const rows = Math.round(CHUNK / step) + 1, b = this.sheet(xs, rows, step, y0, 0);
-    for (const h of this.holds) if (h.y >= y0 && h.y < y0 + CHUNK) holdMesh(b, h, [0, -y0, 0]);
+    for (const h of this.holds) if (h.y >= y0 && h.y < y0 + CHUNK) holdMesh(b, h, r, y0, step);
     for (const line of this.cracks) if (line[0].y >= y0 && line[0].y < y0 + CHUNK) crackMesh(b, line, r, -y0);
     return b;
   }
@@ -99,58 +99,64 @@ export class Wall {
   }
 }
 
-/** Parametric surface with numeric normals. f(u, v) -> point; c(u, v, p) -> [tint, chalk, ao]. */
-function surf(b, f, c, M = 18, K = 9) {
-  const base = b.n, P = [];
-  for (let k = 0; k <= K; k++) for (let m = 0; m <= M; m++) P.push(f((m / M) * TAU, k / K));
-  const at = (k, m) => P[clamp(k, 0, K) * (M + 1) + ((m + M) % M)];
-  for (let k = 0; k <= K; k++) for (let m = 0; m <= M; m++) {
-    let n = cross(sub(at(k + 1, m), at(Math.max(k - 1, 0), m)), sub(at(Math.max(k, 1), m + 1), at(Math.max(k, 1), m - 1)));
-    const p = P[k * (M + 1) + m], q = c((m / M) * TAU, k / K);
-    b.vert(p, norm(n), q[0], q[1], q[2], 1);
-  }
-  for (let k = 0; k < K; k++) for (let m = 0; m < M; m++) { const a = base + k * (M + 1) + m, q = a + M + 1; b.tri(a, q, a + 1); b.tri(a + 1, q, q + 1); }
-}
 const pw = (x, e) => Math.sign(x) * Math.pow(Math.abs(x), e);
+const BODY = 0.64, SPOKES = 30, RINGS = 15;
 
-/** Each kind of hold has its own silhouette, so you can read it before you grab it. */
-function holdMesh(b, h, off) {
-  const N = h.n, U0 = flat([0, 1, 0], N), R0 = cross(U0, N), a = h.rot || 0, ca = Math.cos(a), sa = Math.sin(a), s = h.size;
-  const R = add(mul(R0, ca), mul(U0, sa)), U = add(mul(R0, -sa), mul(U0, ca)), o = add(h.p, off), T = TYPES[h.type].tint;
-  const lump = (rx, ry, rz, { e = 0.8, e2 = 0.8, cx = 0, cy = 0, bend = 0, topFlat = 1, botFlat = 1, sink = 0.03, rough = 0.10, scoop = 0, chalk = () => 0.4, tint = T, ao = 1 } = {}) =>
-    surf(b, (u, v) => {
-      const q = v * Math.PI / 2, c = pw(Math.cos(u), e), sn = pw(Math.sin(u), e), ra = Math.pow(Math.sin(q), e2) * (1 + rough * 2 * noise2(Math.cos(u) * 1.7 + h.id * 3.1, Math.sin(u) * 1.7 + v * 2)), hh = Math.pow(Math.cos(q), e2 * 0.8);
-      let x = rx * ra * c, y = ry * ra * sn * (sn > 0 ? topFlat : botFlat), z = rz * hh * (1 + rough * 1.6 * noise2(x * 14 + h.id, y * 14));
-      if (scoop) z += scoop * clamp(sn * ra) * (1 - v) * rz;
-      x += bend * Math.pow(y / ry, 2) * ry;
-      return mad(mad(mad(o, R, (cx + x) * s), U, (cy + y) * s), N, z * s - sink);
-    }, (u, v) => [tint, clamp(chalk(Math.cos(u), Math.sin(u), v)), ao * mix(1, 0.42, Math.pow(v, 3))]);
-  const up = (x, y, v) => clamp(y * 1.4 + 0.1) * (1 - v * 0.4);
+/** Holds are part of the rock: a body that swells out of the wall, and a skirt that melts back into it and carries the
+ *  contact shadow and chalk smudges. Each kind keeps its own silhouette, so you can read it before you grab it. */
+function holdMesh(b, h, r, y0, step) {
+  const N = h.n, U0 = flat([0, 1, 0], N), R0 = cross(U0, N), a = h.rot || 0, ca = Math.cos(a), sa = Math.sin(a), s = h.size, T = TYPES[h.type].tint;
+  const R = add(mul(R0, ca), mul(U0, sa)), U = add(mul(R0, -sa), mul(U0, ca));
+  const wallAo = (x, y) => clamp(1 - 5 * ((wallZ(r, x - step, y) + wallZ(r, x + step, y) + wallZ(r, x, y - step) + wallZ(r, x, y + step)) / 4 - wallZ(r, x, y)), 0.35, 1.12);
+  /** pocket: [dx, dy, depth] hollows out the side you pull on; slope thins the body towards that side. */
+  const lump = (rx, ry, rz, { e = 0.8, e2 = 0.8, cx = 0, cy = 0, bend = 0, topFlat = 1, botFlat = 1, rough = 0.12, pocket = null, slope = 0, skirt = 0.10, contact = 0.62, chalk = () => 0, tint = T } = {}) => {
+    const P = [], A = [], base = b.n, M = SPOKES, K = RINGS, W = M + 1, hole = (c, sn, q) => (pocket ? clamp((c * pocket[0] + sn * pocket[1]) * 1.5 - 0.25) * ss(0.50, 0.86, q) : 0);
+    for (let k = 0; k <= K; k++) for (let m = 0; m <= M; m++) {
+      const v = k / K, u = (m / M) * TAU, cu = Math.cos(u), su = Math.sin(u), q = Math.min(v / BODY, 1), t = clamp((v - BODY) / (1 - BODY)), an = q * Math.PI / 2;
+      const c = pw(cu, e), sn = pw(su, e), rag = 1 + rough * (1.7 * noise2(cu * 1.7 + h.id * 3.1, su * 1.7 + 4) + 0.9 * noise2(cu * 5 + h.id, su * 5)), ra = Math.pow(Math.sin(an), e2) * rag;
+      let x = rx * ra * c, y = ry * ra * sn * (sn > 0 ? topFlat : botFlat), z = rz * Math.pow(Math.max(Math.cos(an), 0), e2 * 0.8);
+      z *= 1 + rough * (2.0 * noise2(x * 11 + h.id, y * 11) + 1.1 * noise2(x * 27, y * 27 + h.id)); z *= 1 - slope * clamp(y / ry);
+      const f = hole(cu, su, q) * (1 - ss(0, 0.75, t)); if (f) { x -= pocket[0] * pocket[2] * f; y -= pocket[1] * pocket[2] * f; }
+      x += bend * Math.pow(y / ry, 2) * ry + cu * t * skirt; y += su * t * skirt;
+      const g = mad(mad(h.p, R, (cx + x) * s), U, (cy + y) * s); g[2] = wallZ(r, g[0], g[1]);
+      P.push(mad(g, N, z * s + (t > 0 ? mix(0.010, -0.016, t * t) : 0.010))); if (k === K) A.push(wallAo(g[0], g[1]));
+    }
+    const at = (k, m) => P[clamp(k, 0, K) * W + ((m + M) % M)];
+    for (let k = 0; k <= K; k++) for (let m = 0; m <= M; m++) {
+      const v = k / K, u = (m / M) * TAU, cu = Math.cos(u), su = Math.sin(u), q = Math.min(v / BODY, 1), t = clamp((v - BODY) / (1 - BODY)), p = P[k * W + m];
+      let n = norm(cross(sub(at(k + 1, m), at(Math.max(k - 1, 0), m)), sub(at(Math.max(k, 1), m + 1), at(Math.max(k, 1), m - 1)))); if (t > 0) n = norm(add(mul(n, 1 - t), mul(N, t + 0.05)));
+      // Baked occlusion: dark where the body meets the wall, darkest underneath and inside the pocket.
+      const f = hole(cu, su, q) * (1 - ss(0, 0.6, t)), under = clamp(0.35 - su * 0.75), dk = (1 - contact * Math.pow(q, 5) * (0.35 + 0.65 * under) * (1 - ss(0, 1, t))) * (1 - 0.80 * f), hold = 1 - ss(0, 0.8, t);
+      const ch = t > 0 ? clamp(chalk(cu, su, 1)) * 0.6 * (1 - ss(0, 0.7, t)) : clamp(chalk(cu, su, q));
+      b.vert([p[0], p[1] - y0, p[2]], n, mul(lerp3([1, 1, 1], tint, hold), dk), ch * (1 - f * 0.7), mix(A[m], 0.62, 1 - t) * mix(1, 0.8, f), hold);
+    }
+    for (let k = 0; k < K; k++) for (let m = 0; m < M; m++) { const i = base + k * W + m, q = i + W; b.tri(i, q, i + 1); b.tri(i + 1, q, q + 1); }
+  };
+  const up = (x, y, q) => clamp(y * 1.5 + 0.15) * ss(0.15, 0.6, q) + (1 - q) * 0.25;
   switch (h.type) {
     case 'jug':
-      if (h.lip) { lump(0.34, 0.075, 0.13, { e: 0.45, e2: 0.45, topFlat: 0.7, rough: 0.12, chalk: up }); lump(0.20, 0.06, 0.09, { e: 0.5, e2: 0.5, cx: 0.36, cy: -0.02, chalk: up }); break; }
-      lump(0.165, 0.10, 0.135, { e: 0.6, e2: 0.5, topFlat: 0.5, scoop: 0.25, chalk: up });
-      lump(0.12, 0.016, 0.115, { e: 0.6, e2: 0.4, cy: 0.056, tint: [0.10, 0.09, 0.08], rough: 0, chalk: () => 0.25, ao: 0.5 }); break;
-    case 'crimp': lump(0.15, 0.030, 0.062, { e: 0.4, e2: 0.35, rough: 0.16, chalk: (x, y, v) => 0.95 - v * 0.5 }); lump(0.08, 0.02, 0.035, { e: 0.4, e2: 0.4, cx: -0.10, cy: -0.05, chalk: () => 0.2 }); break;
-    case 'sloper': lump(0.25, 0.185, 0.115, { e: 0.92, e2: 0.7, rough: 0.12, sink: 0.05, chalk: (x, y, v) => (1 - v) * 0.62 * clamp(y + 0.7) }); break;
-    case 'pinch': lump(0.050, 0.165, 0.130, { e: 0.55, e2: 0.45, rough: 0.12, chalk: (x, y, v) => Math.abs(x) * 0.9 }); break;
-    case 'sidepull': { const k = h.side; lump(0.062, 0.205, 0.120, { e: 0.7, e2: 0.5, bend: -k * 0.32, rough: 0.12, chalk: (x) => clamp(-x * k * 1.2 + 0.1) }); lump(0.02, 0.15, 0.05, { e: 0.6, e2: 0.4, cx: -k * 0.075, tint: [0.09, 0.08, 0.075], rough: 0, chalk: () => 0.35, ao: 0.4 }); break; }
-    case 'crack': for (const k of [-1, 1]) lump(0.045, 0.20, k === h.side ? 0.100 : 0.055, { e: 0.6, e2: 0.5, cx: k * 0.075, rough: 0.2, chalk: (x) => clamp(-x * k * 1.3) }); break;
-    case 'undercling': lump(0.19, 0.12, 0.150, { e: 0.6, e2: 0.5, botFlat: 0.35, rough: 0.12, chalk: (x, y, v) => clamp(-y * 1.5) }); lump(0.13, 0.016, 0.10, { e: 0.6, e2: 0.4, cy: -0.055, tint: [0.08, 0.07, 0.065], rough: 0, chalk: () => 0.3, ao: 0.4 }); break;
-    case 'dyno': lump(0.25, 0.135, 0.200, { e: 0.6, e2: 0.5, topFlat: 0.6, scoop: 0.22, rough: 0.10, chalk: (x, y, v) => up(x, y, v) * 1.2 }); lump(0.17, 0.02, 0.17, { e: 0.6, e2: 0.4, cy: 0.088, tint: [0.10, 0.09, 0.08], rough: 0, chalk: () => 0.4, ao: 0.5 }); break;
+      if (h.lip) { lump(0.40, 0.085, 0.14, { e: 0.6, e2: 0.5, topFlat: 0.8, rough: 0.16, pocket: [0, 1, 0.035], chalk: up }); break; }
+      lump(0.165, 0.092, 0.140, { e: 0.80, e2: 0.62, rough: 0.12, pocket: [0, 1, 0.075], chalk: up }); break;
+    case 'crimp': lump(0.155, 0.027, 0.060, { e: 0.55, e2: 0.42, rough: 0.20, skirt: 0.085, contact: 0.80, chalk: (x, y, q) => clamp(y * 1.6 + 0.25) * 0.95 }); break;
+    case 'sloper': lump(0.24, 0.175, 0.125, { e: 1, e2: 0.95, rough: 0.13, skirt: 0.12, contact: 0.5, chalk: (x, y, q) => clamp(y + 0.45) * (1 - q * 0.6) * 0.85 }); break;
+    case 'pinch': lump(0.052, 0.165, 0.130, { e: 0.75, e2: 0.55, rough: 0.16, chalk: (x, y, q) => Math.abs(x) * q * 0.95 }); break;
+    case 'sidepull': { const k = h.side; lump(0.066, 0.200, 0.125, { e: 0.8, e2: 0.55, bend: -k * 0.30, rough: 0.14, pocket: [-k, 0, 0.045], contact: 0.7, chalk: (x, y, q) => clamp(-x * k * 1.3) * ss(0.2, 0.6, q) + 0.10 }); break; }
+    case 'crack': lump(0.040, 0.14, 0.055, { e: 0.8, e2: 0.6, cx: h.side * 0.085, rough: 0.22, skirt: 0.06, chalk: (x) => clamp(-x * h.side * 1.2 + 0.1) * 0.8 }); break;
+    case 'undercling': lump(0.19, 0.115, 0.150, { e: 0.75, e2: 0.55, slope: 0.70, rough: 0.14, pocket: [0, -1, 0.070], contact: 0.85, chalk: (x, y, q) => clamp(-y * 1.4) * ss(0.2, 0.6, q) + 0.08 }); break;
+    case 'dyno': lump(0.24, 0.130, 0.195, { e: 0.78, e2: 0.58, rough: 0.13, pocket: [0, 1, 0.095], contact: 0.75, chalk: (x, y, q) => up(x, y, q) * 1.1 }); break;
   }
 }
 /** A real splitter: a black slot between two raised, broken lips that links the crack holds. */
 function crackMesh(b, line, r, oy) {
   const y0 = line[0].y - 0.5, y1 = line.at(-1).y + 0.55, n = Math.ceil((y1 - y0) / 0.07), side = line[0].side;
   const cx = (y) => { const k = line.findIndex((h) => h.y > y), a = line[Math.max((k < 0 ? line.length : k) - 1, 0)], c = line[k < 0 ? line.length - 1 : k], t = c === a ? 0 : (y - a.y) / (c.y - a.y); return mix(a.x, c.x, t) + 0.03 * noise2(y * 3, 5) ; };
-  const prof = [[-0.17, -0.02, 1, 0], [-0.075, side < 0 ? 0.075 : 0.03, 1, 0.35], [-0.036, side < 0 ? 0.06 : 0.02, 0.5, 0.5], [-0.030, 0.012, 0.05, 0], [0.030, 0.012, 0.05, 0], [0.036, side > 0 ? 0.06 : 0.02, 0.5, 0.5], [0.075, side > 0 ? 0.075 : 0.03, 1, 0.35], [0.17, -0.02, 1, 0]];
+  const hi = 0.070, lo = 0.030, prof = [[-0.20, -0.016, 1, 0, 0], [-0.10, side < 0 ? hi * 0.8 : lo * 0.8, 1, 0.10, 0.3], [-0.045, side < 0 ? hi : lo, 0.95, 0.42, 0.6], [-0.034, 0.014, 0.05, 0, 1], [0.034, 0.014, 0.05, 0, 1], [0.045, side > 0 ? hi : lo, 0.95, 0.42, 0.6], [0.10, side > 0 ? hi * 0.8 : lo * 0.8, 1, 0.10, 0.3], [0.20, -0.016, 1, 0, 0]];
   const base = b.n, W = prof.length;
   for (let j = 0; j <= n; j++) {
     const y = mix(y0, y1, j / n), x = cx(y), w = Math.min(1, 6 * Math.min(j / n, 1 - j / n)), j2 = 1 + 0.5 * noise2(y * 5, 3);
-    prof.forEach(([px, pz, ao, ch], i) => {
+    prof.forEach(([px, pz, ao, ch, hold], i) => {
       const X = x + px * (0.35 + 0.65 * w) * j2, dark = ao < 0.1, nx = i < 3 ? (i === 2 ? 0.8 : -0.5) : i > 4 ? (i === 5 ? -0.8 : 0.5) : 0;
-      b.vert([X, y + oy, wallZ(r, X, y) + pz * w], norm([nx, 0, 1]), dark ? [0.05, 0.045, 0.04] : [0.94, 0.98, 0.96], ch * w * clamp(0.6 + noise2(y * 4, 9)), ao, 1);
+      b.vert([X, y + oy, wallZ(r, X, y) + pz * w], norm([nx, 0, 1]), dark ? [0.05, 0.045, 0.04] : [1, 1, 1], ch * w * clamp(0.5 + 1.4 * noise2(y * 3, 9)), ao, hold);
     });
   }
   for (let j = 0; j < n; j++) for (let i = 0; i < W - 1; i++) { const a = base + j * W + i, q = a + W; b.tri(a, a + 1, q); b.tri(a + 1, q + 1, q); }

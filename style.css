@@ -92,7 +92,7 @@ h1 { font-size: clamp(60px, min(12.5vw, 21vh), 176px); font-weight: 800; letter-
 @media (pointer: coarse) and (orientation: portrait) {
   #pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } #pads button { min-width: 0; width: 100%; height: 60px; padding: 0 4px; font-size: 14px; white-space: normal; line-height: 1.1; }
   #pads [data-act="dyno"] { order: -1; grid-column: 1 / 5; height: 60px; font-size: 19px; }
-  #pump { left: 12px; right: 12px; width: auto; bottom: calc(var(--low) + 138px); display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #pump .track { margin: 0; } #hint { bottom: calc(var(--low) + 172px); } #callouts { top: 128px; }
+  #pump { left: 12px; right: 12px; width: auto; bottom: calc(var(--low) + 138px); display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; } #pump .track { margin: 0; } #hint { bottom: calc(var(--low) + 214px); } #tools { top: auto; bottom: calc(var(--low) + 164px); right: 12px; } .num { font-size: 32px; } #callouts { top: 128px; }
 }
 @media (max-width: 640px) {
   #intro { background: linear-gradient(0deg, rgb(var(--ink) / .92), rgb(var(--ink) / .60) 58%, transparent); padding: 20px 18px; } #intro > :last-child { margin-bottom: 0; }

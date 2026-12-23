@@ -23,9 +23,9 @@ export const ROUTES = {
   fontainebleau: {
     id: 'fontainebleau', index: 2, name: 'Fontainebleau', place: 'Forêt de Fontainebleau, France', tag: 'Sandstone bouldering over pads', unit: 'Problem',
     sectors: ['Bas Cuvier', 'La Marie-Rose', "L'Éléphant", 'Cul de Chien', 'Franchard Isatis', 'Apremont', 'Rocher Canon', 'Le Toit'],
-    fall: 'pads', kit: 'forest', lean: 0.95, relief: 1.15, corner: 1.1, flute: 0, rock: 2, drop: 8.5, base: 0.15, wind: 0.25, waves: 0,
-    sun: norm([-0.58, 0.60, 0.55]), sunCol: [3.3, 2.65, 1.75], amb: [0.46, 0.56, 0.60], bounce: [0.22, 0.22, 0.10], zen: [0.20, 0.40, 0.70], hor: [0.62, 0.70, 0.54], glow: [1.1, 0.85, 0.45],
-    cA: [0.50, 0.415, 0.30], cB: [0.33, 0.295, 0.245], cC: [0.52, 0.38, 0.19], streak: [0.17, 0.18, 0.13], strata: 0.30, streaks: 0.45, bump: 0.8, fog: 120, exposure: 0.72, cloud: 0.3,
+    fall: 'pads', kit: 'forest', lean: 0.95, relief: 1.15, corner: 1.1, flute: 0, rock: 2, drop: 5.2, base: 0.15, wind: 0.25, waves: 0,
+    sun: norm([-0.58, 0.60, 0.55]), sunCol: [3.9, 2.85, 1.55], amb: [0.32, 0.43, 0.50], bounce: [0.20, 0.20, 0.07], zen: [0.12, 0.34, 0.70], hor: [0.42, 0.54, 0.34], glow: [0.95, 0.66, 0.26],
+    cA: [0.42, 0.325, 0.21], cB: [0.25, 0.215, 0.17], cC: [0.46, 0.29, 0.12], streak: [0.17, 0.18, 0.13], strata: 0.30, streaks: 0.45, bump: 0.8, fog: 230, exposure: 0.70, cloud: 0.3,
     bag: ['heel', 'ladder', 'gaston', 'dyno', 'ladder', 'heel', 'crack'],
   },
   patagonia: {

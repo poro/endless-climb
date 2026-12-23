@@ -107,7 +107,7 @@ export class Climber {
     this.finish();
     const h = this.hands[i], d = len(sub(this.grip(hold, i), h.p));
     h.from = h.p; h.old = h.hold; h.hold = hold; h.mv = { t: 0, dur: 0.23 + d * 0.12, style };
-    this.regrip(i); this.pump = clamp(this.pump + 0.010); this.target = hold; this.mantled = null; this.stance = 0; this.last = i;
+    this.regrip(i); this.pump = clamp(this.pump + 0.012); this.target = hold; this.mantled = null; this.stance = 0; this.last = i;
     if (this.heelT > 0) this.heelN = (this.heelN || 0) + 1, this.heelN > 2 && (this.heelT = 0);
     this.emit('reach', { p: h.p });
     return true;
@@ -178,7 +178,7 @@ export class Climber {
     if (this.act?.kind === 'chalk') return false;
     this.finish();
     const v = this.hands.map((h) => TYPES[h.hold.type].pump), i = v[0] === v[1] ? 1 - this.top : v[0] > v[1] ? 0 : 1, rest = v[1 - i];
-    this.act = { kind: 'chalk', t: 0, dur: 1.35, hand: i, rec: rest < -0.02 ? 0.36 : rest < 0.038 ? 0.20 : 0.11, puffs: 0 };
+    this.act = { kind: 'chalk', t: 0, dur: 1.35, hand: i, rec: rest < -0.02 ? 0.42 : rest < 0.06 ? 0.20 : 0.10, puffs: 0 };
     this.counts.chalk++; this.emit('move', { move: 'chalk', label: 'Chalk up', pts: 0 });
     return true;
   }
@@ -284,7 +284,7 @@ export class Climber {
     this.swingV += ((sp && !locked ? -sp.hold.side * 0.42 : 0) - this.swing) * 26 * dt - this.swingV * (locked ? 9 : 3.2) * dt; this.swing += this.swingV * dt;
     // Pump
     let rate = (TYPES[this.hands[0].hold.type].pump + TYPES[this.hands[1].hold.type].pump) / 2;
-    if (rate > 0) rate *= (1 + this.height / 500) * (sp && !locked ? 1.7 : locked ? 0.4 : 1) * (this.heelT > 0 ? 0.5 : 1); if (this.mantled) rate = -0.07;
+    if (rate > 0) rate *= (1 + Math.min(this.height / 400, 0.6)) * (sp && !locked ? 1.7 : locked ? 0.4 : 1) * (this.heelT > 0 ? 0.5 : 1); if (this.mantled) rate = -0.07;
     if (this.over) rate += 0.10;
     if (a?.kind === 'chalk') { rate = 0; this.pump -= a.rec * dt / a.dur * (a.t > 0.2 ? 1.15 : 0.2); if (a.t > 0.35 + a.puffs * 0.3 && a.puffs < 3) { a.puffs++; this.emit('chalk', { p: this.chalkP || this.pel, big: a.puffs === 1 }); } }
     this.pump = clamp(this.pump + rate * dt);
@@ -349,7 +349,7 @@ export class Climber {
   fall(why = 'Fall') {
     if (this.state !== 'climb') return;
     this.finish(); this.cancelCoil(); this.act = null; this.queue = null; this.heelT = 0; this.mantled = null;
-    this.state = 'fall'; this.t = 0; this.vel = [rand(-0.3, 0.3), 0.4, this.route.fall === 'sea' ? 3.4 : this.route.fall === 'pads' ? 1.7 : 2.2]; this.counts.fall++; this.combo = 1; this.comboT = 0; this.caught = false; this.from = this.pel[1];
+    this.state = 'fall'; this.t = 0; this.vel = [this.route.fall === 'sea' ? -1.3 : rand(-0.3, 0.3), this.route.fall === 'sea' ? 1.6 : 0.4, this.route.fall === 'sea' ? 5.2 : this.route.fall === 'pads' ? 1.7 : 2.2]; this.counts.fall++; this.combo = 1; this.comboT = 0; this.caught = false; this.from = this.pel[1];
     this.anchor = this.route.fall === 'rope' ? this.draws.at(-1) : null;
     if (this.anchor) this.ropeL = len(sub(this.pel, this.anchor.p)) + 0.7;
     this.emit('fall', { why, how: this.route.fall });
@@ -368,15 +368,16 @@ export class Climber {
         }
         this.vel = mul(this.vel, Math.exp(-(this.caught ? 0.9 : 0) * dt));
       }
+      if (r.fall === 'sea') { this.vel[2] *= Math.exp(-0.55 * dt); this.vel[0] *= Math.exp(-0.4 * dt); }
       this.pel = mad(this.pel, this.vel, dt);
       const wz = this.z(this.pel[0], this.pel[1]) + 0.44; if (this.pel[2] < wz) { this.pel[2] = wz; this.vel[2] = Math.abs(this.vel[2]) * 0.35; }
       limbs(st === 'fall');
       if (!this.anchor) { this.slow = this.t < 0.35 ? 0.55 : 1; const y = groundY + (r.fall === 'sea' ? 0.1 : 0.72); if (this.pel[1] < y) { this.pel[1] = y; this.state = 'down'; this.t = 0; this.emit(r.fall === 'sea' ? 'splash' : 'pads', { p: [this.pel[0], groundY, this.pel[2]] }); } }
       else if (st === 'hang' && this.t > 1.9) this.recover(true);
     } else if (st === 'down') {
-      if (r.fall === 'sea') { const g = groundY - 1.7 * Math.sin(Math.min(this.t * 1.5, Math.PI)) - 0.25; this.pel = lerp3(this.pel, [this.pel[0], g, this.pel[2] + 0.4 * dt], ease(5, dt)); limbs(true); }
+      if (r.fall === 'sea') { const up = ss(1.3, 1.9, this.t), g = groundY + mix(-2.2, -0.42 + 0.05 * Math.sin(this.t * 4), up); this.pel = lerp3(this.pel, [this.pel[0], g, this.pel[2] + 0.4 * dt], ease(6, dt)); limbs(true); }
       else { const c = Math.sin(clamp(this.t / 0.9) * Math.PI); this.pel = [this.pel[0], groundY + 0.80 - 0.34 * c, this.pel[2]]; for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; this.feet[i].p = [this.pel[0] + s * 0.24, groundY + 0.34, this.pel[2] - 0.12]; this.hands[i].p = lerp3(this.hands[i].p, add(this.pel, [s * 0.46, 0.30, -0.22]), ease(8, dt)); } }
-      if (this.t > (r.fall === 'sea' ? 2.0 : 1.35)) this.recover(false);
+      if (this.t > (r.fall === 'sea' ? 2.9 : 1.35)) this.recover(false);
     }
   }
   /** Back on the last draw, ledge or start holds. */

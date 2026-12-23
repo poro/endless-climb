@@ -91,7 +91,7 @@ void main(){
   float az = (vUv.x-.5)*6.2831853, el = mix(EL0,EL1,vUv.y), ce = cos(el); vec3 d = vec3(cos(az)*ce, sin(el), sin(az)*ce);
   vec3 haze = mix(sky(normalize(vec3(d.x,.06,d.z))),uHor,.45);
   if(uRoute>1.5 && uRoute<2.5){                                               // forest: layered trunks and crowns fading into green light
-    vec3 c = mix(vec3(.42,.50,.24),haze,.45); float a = 0.;
+    vec3 c = mix(vec3(.40,.50,.16),haze,.30); float a = 0.;
     for(int i=0;i<6;i++){
       float k = float(i), f = 34.+k*-4.6, x = az/6.2831853*f*6., id = floor(x), r = hash(vec2(id,k)), top = .52-.035*k+.0*r;
       top = (.13+.055*(5.-k)*.4+.06*k)*(.75+.5*fbm(vec2(az*(7.+k*1.5),k*7.),5)); 
@@ -100,7 +100,7 @@ void main(){
       float u = fract(x)-.3-.4*hash(vec2(id,k+3.)), tw = (.05+.07*r)*(1.+.2*k), trunk = smoothstep(tw,tw*.6,abs(u+.04*sin(el*9.+r*6.)))*step(.45,r);
       float base = -.02-.012*k*k*.5, on = max(crown*gap*smoothstep(base+.07,base+.17,el), trunk*crown)*smoothstep(base-.01,base+.01,el);
       vec3 leaf = mix(vec3(.10,.17,.045),vec3(.30,.36,.10),fbm(vec2(az*80.,el*80.),4))*(.55+1.7*pow(max(dot(d,uSun)*.5+.5,0.),2.));
-      vec3 cc = mix(leaf, vec3(.20,.135,.085), trunk*(1.-gap*.6)); cc = mix(cc*(uSunCol*.17+uAmb*.35), haze*vec3(.62,.72,.46), (5.-k)*.11);
+      vec3 cc = mix(leaf, vec3(.20,.135,.085), trunk*(1.-gap*.6)); cc = mix(cc*(uSunCol*.17+uAmb*.35), haze*vec3(.50,.62,.28), (5.-k)*.085);
       c = mix(c,cc,on); a = max(a,on);
     }
     float g = smoothstep(.0,-.05,el), dist = 2.2/max(-sin(el),.004); vec2 q = d.xz*dist;

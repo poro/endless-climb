@@ -8,7 +8,7 @@ import { areteX } from './routes.js';
 import { forest, pads, boat, arch } from './scenery.js';
 import { perspective, viewMatrix, mulMat, dot, cross, norm } from './math.js';
 
-const FAR_H = 96, STRIPS = 24, MAX_MARK = 64, MAX_PUFF = 420;
+const FAR_H = 96, STRIPS = 24, MAX_MARK = 64, MAX_PUFF = 900;
 
 export class Renderer {
   constructor(canvas, { mobile = false, quality = null } = {}) {

@@ -18,7 +18,7 @@ void main(){
   float dist = length(vPos); vec3 V = -vPos/dist, N0 = normalize(vN), N = N0;
   if(vE.y>.5 && dot(N,V)<-.25) N = N0 = -N;
   vec3 w = pow(abs(N0),vec3(4.)); w /= w.x+w.y+w.z; float hold = vE.y, nr = smoothstep(60.,12.,dist);
-  vec2 a, b, c; vec3 bm = bump(vW,w,.085,a)*1.25*(1.-hold)+bump(vW+3.7,w,.37,b)*.85*(1.-hold*.5)+bump(vW+9.1,w,1.55,c)*.60*nr;
+  vec2 a, b, c; vec3 bm = bump(vW,w,.085,a)*1.25*(1.-hold*.7)+bump(vW+3.7,w,.37,b)*.85*(1.-hold*.25)+bump(vW+9.1,w,1.55,c)*(.60+.25*hold)*nr;
   N = normalize(N0+bm*uBump*(1.-uFar*.4));
   // Colour: broad patches, iron, bedding, water streaks, then grain.
   vec4 m = texture(uNoise,vW.xy*.021+.13), m2 = texture(uNoise,vW.xy*.11+vW.z*.07);
@@ -32,9 +32,9 @@ void main(){
   float crack = clamp(a.y*(1.-hold)+b.y*.75*(1.-hold*.8)+c.y*.35*nr*(1.-hold*.7),0.,1.); col *= 1.-crack*.72;
   if(uKind>.5&&uKind<1.5) col = mix(col, vec3(.42,.12,.035), smoothstep(.35,.9,crack)*.30);
   if(uKind>1.5&&uKind<2.5){ float ms = smoothstep(.52,.72,m2.a+N0.y*.55)*smoothstep(-.1,.4,N.y+.15); col = mix(col, vec3(.13,.17,.04)*(.6+c.x), ms*.75*(1.-hold)); }
-  col *= mix(vec3(1.),vC.rgb,hold); 
-  float ch = vC.a*hold; ch = ch*smoothstep(.18,.62,c.x*.7+m2.r*.2+ch*.45);
-  col = mix(col, vec3(.92,.91,.88), clamp(ch,0.,.92)*.88);
+  col *= vC.rgb*mix(1.,.42+.68*smoothstep(-.75,.45,N0.y),hold);                 // type tint, baked contact shadow, dark undersides
+  float cn = texture(uNoise,vW.xy*.83+vW.z*.6).a, cf = texture(uNoise,vW.xy*3.1+vW.zy*1.7).r, ch = vC.a; ch *= smoothstep(.40,.74,cn*.45+cf*.30+c.x*.25+ch*.16);
+  col = mix(col, vec3(.80,.785,.75)*(.72+.5*c.x), clamp(ch,0.,1.)*.74);         // chalk: rubbed on, worn off, never a coat of paint
   float wet = 0.; if(uWet>-900.){ float hy = vW.y-uWet; wet = smoothstep(2.6+m2.a*1.6,.2,hy); col = mix(col, vec3(.10,.085,.05), wet*.72); col = mix(col, vec3(.85,.84,.78), smoothstep(.5,.0,abs(hy-3.3-m2.a*1.4))*.22); }
   float ao = vE.x*(.55+.55*mix(a.x,b.x,.6))*(1.-crack*.5);
   float sh = shadowAt(vPos+N0*.05,.0016), nl = max(dot(N,uSun),0.)*smoothstep(-.12,.12,dot(N0,uSun));
@@ -58,9 +58,16 @@ void main(){
     vec3 q = vL*.55; float n = texture(uNoise,q.xy+q.z*.6).a*.6+texture(uNoise,q.zy*2.6+q.x).r*.4;
     if(n < .47+.16*(1.-abs(dot(N,V)))) discard; c *= .55+1.5*(n-.35); ao = .5+.5*clamp(N.y*.5+.5,0.,1.); N = normalize(N+(vec3(texture(uNoise,q.xy*3.).r,texture(uNoise,q.zy*3.).r,n)-.5)*1.6);
   } else if(dot(N,V)<-.3) N = -N;
-  float sh = shadowAt(vPos+N*.02,.0010), nl = dot(N,uSun), wrap = leaf ? .5 : .16, d = max((nl+wrap)/(1.+wrap),0.);
+  float mt = vE.z, skin = step(.5,mt)*step(mt,1.5);                            // 1 skin, 2 cloth, 3 hair
+  if(mt>.5&&!leaf){
+    vec2 q = mt<1.5 ? vE.xy*vec2(1.,.6) : mt<2.5 ? vec2(vE.x+vE.y*.5,vE.y*.7) : vec2(vE.x*5.+vE.y*.6,vE.y*.35); float n = mt<1.5 ? texture(uNoise,q).a : mt<2.5 ? texture(uNoise,q).a*.8+texture(uNoise,q*vec2(3.,2.)).a*.2 : texture(uNoise,q).a, hh = n*(mt<1.5 ? .006 : mt<2.5 ? .050 : .020);
+    vec3 px = dFdx(vPos), py = dFdy(vPos), r1 = cross(py,N), r2 = cross(N,px); float dt = dot(px,r1); vec3 gr = sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 bn = abs(dt)*N-gr; if(dot(bn,bn)>1e-20) N = normalize(mix(N,normalize(bn),.85));
+    c *= mt<1.5 ? .90+.20*n : mt<2.5 ? .70+.60*n : .35+1.35*n;
+  }
+  float sh = shadowAt(vPos+N*.02,.0010), nl = dot(N,uSun), wrap = leaf ? .5 : skin>.5 ? .30 : .16, d = max((nl+wrap)/(1.+wrap),0.);
   float rim = pow(1.-max(dot(N,V),0.),3.);
   vec3 col = c*(uSunCol*d*sh+uAmb*(.62+.38*N.y)*ao+uBounce*max(.5-N.y*.6,0.)*ao+uSunCol*.05);
+  col += skin*c*vec3(.55,.10,.03)*uSunCol*.22*smoothstep(-.35,.1,nl)*smoothstep(.55,.1,nl);
   if(leaf) col += c*uSunCol*pow(max(dot(-V,uSun)*.5+.5,0.),3.)*.8*ao;
   col += (uAmb*.35+uSunCol*.10*sh)*rim*(c*.7+.06);
   vec3 H = normalize(V+uSun); col += uSunCol*pow(max(dot(N,H),0.),mix(10.,200.,gloss))*mix(.012,1.5,gloss*gloss)*sh;
@@ -82,7 +89,7 @@ void main(){
   float dist = length(vPos); vec3 V = -vPos/dist; vec2 P = vPos.xz+uEye.xz; float t = uTime;
   float e = .10+dist*.004, h = wv(P,t), am = 1./(1.+dist*.010);
   vec2 g = vec2(wv(P+vec2(e,0.),t)-h, wv(P+vec2(0.,e),t)-h)/e;
-  float rs = length(P-uSplash.xy), rt = uTime-uSplash.z; if(rt>0.&&rt<5.){ float rr = rt*3.4, k = exp(-pow((rs-rr)*1.1,2.))*exp(-rt*.8); g += (P-uSplash.xy)/max(rs,.1)*k*sin((rs-rr)*6.)*1.6; }
+  float rs = length(P-uSplash.xy), rt = uTime-uSplash.z; if(rt>0.&&rt<5.){ float rr = rt*3.4, k = (exp(-pow((rs-rr)*1.1,2.))+.7*exp(-pow((rs-rr*.55)*1.3,2.)))*exp(-rt*.55)*smoothstep(0.,.15,rt); g += (P-uSplash.xy)/max(rs,.1)*k*sin((rs-rr)*6.)*1.6; }
   vec3 N = normalize(vec3(-g.x*1.15*am,1.,-g.y*1.15*am));
   // Distance from the cliff foot gives the depth of the water.
   float ar = uArete-P.x, d = ar>0. ? P.y+ar*ar*1.25+ar*.35 : P.y; d = ar>0. ? min(d/(1.+ar*2.2), length(vec2(ar*.6,max(P.y,0.)))+3.) : d;
@@ -104,7 +111,7 @@ void main(){
   float lace = texture(uNoise,P*.17+N.xz*.35+t*.007).g*.6+texture(uNoise,P*.47-t*.011).a*.4, sw = sin(t*.9+P.x*.25)*.5+.5;
   float fo = smoothstep(1.9+1.3*sw,.1,d)*smoothstep(.40,.66,lace+.06)*.9+smoothstep(7.5+2.*sw,4.,d)*smoothstep(3.,5.,d)*smoothstep(.60,.80,lace)*.55;
   fo += arf*smoothstep(.35,.65,lace+.1); fo += smoothstep(1.52,1.68,h)*smoothstep(.5,.75,lace)*.5*smoothstep(400.,60.,dist);
-  if(rt>0.&&rt<7.) fo += smoothstep(.8+rt*2.2,.2,rs)*smoothstep(.36+rt*.06,.66+rt*.04,lace+.06)*exp(-rt*.4)*1.2;
+  if(rt>0.&&rt<7.) { float rr = rt*3.4; fo += smoothstep(1.2+rt*2.0,.2,rs)*smoothstep(.30+rt*.06,.62+rt*.04,lace+.06)*exp(-rt*.35)*1.3+exp(-pow((rs-rr)*1.6,2.))*exp(-rt*.8)*smoothstep(.30,.6,lace+.1)*1.1; }
   col = mix(col, vec3(.93,.97,.98)*(uSunCol*.24*(.4+.6*sh)+uAmb*.55), clamp(fo,0.,1.)*.92);
   vec3 hz = mix(skyGrad(normalize(vec3(-V.x,.03,-V.z))),uHor,.4); col = mix(col,hz,1.-exp(-pow(dist/3400.,1.3)));
   o = vec4(col,1.);
@@ -114,12 +121,12 @@ uniform vec3 uEye; in vec3 vPos; out vec4 o;
 void main(){
   float dist = length(vPos); vec3 V = -vPos/dist; vec2 P = vPos.xz+uEye.xz;
   float a = texture(uNoise,P*.045).a, b = texture(uNoise,P*.31).r, c = texture(uNoise,P*1.3).a, l = texture(uNoise,P*2.7).b;
-  vec3 col = mix(vec3(.23,.135,.055),vec3(.34,.21,.09),l)*(.5+b); col = mix(col,vec3(.55,.46,.30)*(.7+.5*c),smoothstep(.54,.66,a)); 
-  col = mix(col,vec3(.10,.17,.035)*(.4+1.3*c),smoothstep(.50,.62,texture(uNoise,P*.09+.4).a+(c-.5)*.3)*.9);
+  vec3 col = mix(vec3(.21,.105,.035),vec3(.36,.19,.06),l)*(.35+1.25*b); col = mix(col,vec3(.46,.34,.19)*(.6+.6*c),smoothstep(.54,.66,a)); 
+  col = mix(col,vec3(.075,.165,.020)*(.35+1.5*c),smoothstep(.50,.62,texture(uNoise,P*.09+.4).a+(c-.5)*.3)*.9);
   float dap = smoothstep(.44,.60,texture(uNoise,P*.075+vec2(uTime*.0012,0.)).a*.6+texture(uNoise,P*.22).r*.4), sh = shadowAt(vPos+vec3(0,.05,0),.002);
   float rock = smoothstep(2.2,.2,P.y);
-  col *= uSunCol*uSun.y*mix(.10,1.,dap)*sh*.9+uAmb*(.75-.35*rock);
-  o = vec4(mix(fogColor(-V)*vec3(.62,.70,.46), col, exp(-pow(dist/70.,1.6))),1.);
+  col *= uSunCol*uSun.y*mix(.05,1.25,dap)*sh+uAmb*(.75-.35*rock);
+  o = vec4(mix(fogColor(-V)*vec3(.46,.56,.30), col, exp(-pow(dist/85.,1.6))),1.);
 }`;
 
 /** Affordance rings: soft disc and ring for reachable holds, a turning broken ring for dyno targets, a reticle on the target. */
@@ -147,7 +154,7 @@ export const PUFF_FS = HEAD + SKY + `
 in vec2 vQ; in vec4 vJ; in vec3 vPos; out vec4 o;                           // x alpha, y seed, z kind (0 chalk, 1 water)
 void main(){
   float r = length(vQ); if(r>1.) discard; vec3 lit = uSunCol*.24+uAmb*.62;
-  if(vJ.z<.5){ float n = texture(uNoise,vQ*.17+vJ.y*7.).a*.7+texture(uNoise,vQ*.45+vJ.y*3.).r*.3; float a = smoothstep(1.,.0,r+(.5-n)*1.5)*vJ.x; o = vec4(vec3(.96,.95,.92)*lit*a,a); }
+  if(vJ.z<.5){ float n = texture(uNoise,vQ*.17+vJ.y*7.).a*.7+texture(uNoise,vQ*.45+vJ.y*3.).r*.3; float a = smoothstep(1.,.05,r+(.5-n)*2.4)*smoothstep(1.,.7,r)*vJ.x; o = vec4(vec3(.96,.95,.92)*lit*a,a); }
   else { float n = texture(uNoise,vQ*.5+vJ.y*9.).b, a = smoothstep(1.,.35,r+(.5-n)*.5)*vJ.x; o = vec4(vec3(.86,.96,.98)*(lit*1.1)*a,a*.95); }
 }`;
 
